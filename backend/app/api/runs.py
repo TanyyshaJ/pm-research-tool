@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.agents.llm import BudgetExhausted, Meter, get_llm
 from app.agents.planner import build_plan
 from app.agents.scout import scout
+from app.config import settings
 from app.db import get_session
 from app.models import Finding, Report, Run, RunEvent, Workspace, utcnow
 from app.schemas import ApproveIn, PlanIn, ScoutIn
@@ -47,6 +48,16 @@ def _run_out(run: Run) -> dict:
         "created_at": run.created_at.isoformat() if run.created_at else None,
         "finished_at": run.finished_at.isoformat() if run.finished_at else None,
     }
+
+
+def _maybe_run_now(session: Session, run: Run) -> Run:
+    if not settings.run_in_request:
+        return run
+    from app.worker import run_now
+
+    run_now(run.id)
+    session.refresh(run)
+    return run
 
 
 @router.post("/intake/scout")
@@ -98,7 +109,7 @@ def create_run(body: PlanIn, p: Principal = Depends(current_principal),
     session.flush()
     session.add(RunEvent(run_id=run.id, workspace_id=workspace.id, kind="stage", message="Run queued"))
     session.commit()
-    return _run_out(run)
+    return _run_out(_maybe_run_now(session, run))
 
 
 @router.get("/runs")
@@ -138,7 +149,7 @@ def approve_competitors(run_id: str, body: ApproveIn, p: Principal = Depends(cur
     session.add(RunEvent(run_id=run.id, workspace_id=run.workspace_id, kind="checkpoint",
                          message=f"Competitor list approved ({len(run.approved_competitors)})"))
     session.commit()
-    return _run_out(run)
+    return _run_out(_maybe_run_now(session, run))
 
 
 @router.post("/runs/{run_id}/cancel")

@@ -5,6 +5,7 @@ _tmp = tempfile.mkdtemp()
 os.environ["DATABASE_URL"] = f"sqlite:///{_tmp}/test.db"
 os.environ["INLINE_WORKER"] = "0"
 os.environ["LLM_BACKEND"] = "fake"
+os.environ["SAMPLE_REPORTS"] = "0"
 os.environ["JWT_SECRET"] = "test-secret-that-is-at-least-32-bytes-long"
 
 import pytest  # noqa: E402

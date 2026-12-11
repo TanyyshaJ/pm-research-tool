@@ -52,6 +52,22 @@ def claim_next() -> str | None:
         return candidate if claimed else None
 
 
+def run_now(run_id: str) -> None:
+    """Claim one queued run and execute it to its next stop (done, failed or a checkpoint).
+
+    Used when RUN_IN_REQUEST is on: serverless functions freeze after the response, so the
+    request that queues a run also executes it. Call from a sync endpoint (no running loop).
+    """
+    with session_scope() as s:
+        claimed = s.execute(
+            update(Run)
+            .where(Run.id == run_id, Run.status == "queued", Run.locked_by.is_(None))
+            .values(locked_by=WORKER_ID, heartbeat_at=utcnow(), status="running")
+        ).rowcount
+    if claimed:
+        asyncio.run(execute_run(run_id))
+
+
 async def worker_loop(poll_seconds: float = 2.0) -> None:
     active: set[asyncio.Task] = set()
     while True:

@@ -1,0 +1,1372 @@
+{
+ "brief": {
+  "industry": "Voice AI",
+  "segment": "AI voice agents for customer service and contact centers",
+  "angle": "building_product",
+  "customer": {
+   "size": [
+    "Mid-market",
+    "Enterprise"
+   ],
+   "model": "B2B"
+  },
+  "region": "Global",
+  "horizon_months": 24,
+  "depth": "quick",
+  "modules": [
+   "market_research",
+   "competitors"
+  ],
+  "known_competitors": [],
+  "notes": "Hand-run report, 2026-11-30"
+ },
+ "competitor_candidates": [
+  {
+   "name": "Sierra",
+   "kind": "direct",
+   "why": "Category leader in enterprise customer-service agents"
+  },
+  {
+   "name": "Parloa",
+   "kind": "direct",
+   "why": "Enterprise voice agents sold through SAP and other partners"
+  },
+  {
+   "name": "PolyAI",
+   "kind": "direct",
+   "why": "Voice-first enterprise contact-center agents"
+  },
+  {
+   "name": "Retell AI",
+   "kind": "direct",
+   "why": "Developer platform with transparent per-minute pricing"
+  },
+  {
+   "name": "Vapi",
+   "kind": "direct",
+   "why": "Largest developer platform by calls"
+  },
+  {
+   "name": "Cognigy",
+   "kind": "direct",
+   "why": "Enterprise conversational AI platform (not profiled at Quick depth)"
+  },
+  {
+   "name": "Deepgram",
+   "kind": "adjacent",
+   "why": "Speech infrastructure and voice agent API"
+  }
+ ],
+ "approved_competitors": [
+  "Sierra",
+  "Parloa",
+  "PolyAI",
+  "Retell AI",
+  "Vapi"
+ ],
+ "findings": [
+  {
+   "ref": "F1",
+   "agent": "hand-run",
+   "claim": "The voice agents market was about $2.32B in 2025 (analyst listing with no primary source shown).",
+   "type": "market_size",
+   "entity": "",
+   "module": "market_research",
+   "sources": [
+    {
+     "url": "https://www.marketsandmarkets.com/Market-Reports/voice-agents-market-174295232.html",
+     "title": "Voice Agents Market (MarketsandMarkets)",
+     "quote": "valued at approximately USD 2,320 million in 2025",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2025",
+   "confidence": "low"
+  },
+  {
+   "ref": "F2",
+   "agent": "hand-run",
+   "claim": "The same listing forecasts $27.45B by 2032, a 42% CAGR from 2026; APAC is the fastest-growing region at 44%.",
+   "type": "market_size",
+   "entity": "",
+   "module": "market_research",
+   "sources": [
+    {
+     "url": "https://www.marketsandmarkets.com/Market-Reports/voice-agents-market-174295232.html",
+     "title": "Voice Agents Market (MarketsandMarkets)",
+     "quote": "expected to grow to USD 27,450 million by 2032",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2032",
+   "confidence": "low"
+  },
+  {
+   "ref": "F3",
+   "agent": "hand-run",
+   "claim": "Analysts cited by TechCrunch put voice AI at $14-20B by 2030, growing over 30% a year; this conflicts with the $27.45B-by-2032 estimate.",
+   "type": "market_size",
+   "entity": "",
+   "module": "market_research",
+   "sources": [
+    {
+     "url": "https://techcrunch.com/2026/01/13/deepgram-raises-130m-at-1-3b-valuation-and-buys-a-yc-ai-startup",
+     "title": "Deepgram raises $130M at $1.3B valuation (TechCrunch)",
+     "quote": "become a $14-$20 billion market by 2030",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-01",
+   "confidence": "medium"
+  },
+  {
+   "ref": "F4",
+   "agent": "hand-run",
+   "claim": "A human-handled inbound call costs about $7.16 versus $0.07-0.15 per minute for voice AI (vendor-sourced framing).",
+   "type": "trend",
+   "entity": "",
+   "module": "market_research",
+   "sources": [
+    {
+     "url": "https://www.marketsandmarkets.com/Market-Reports/voice-agents-market-174295232.html",
+     "title": "Voice Agents Market (MarketsandMarkets)",
+     "quote": "Handling an inbound call costs an average of USD 7.16 with a human agent",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "",
+   "confidence": "low"
+  },
+  {
+   "ref": "F5",
+   "agent": "hand-run",
+   "claim": "Gartner expects agentic AI to autonomously resolve 80% of common customer service issues by 2029.",
+   "type": "trend",
+   "entity": "",
+   "module": "market_research",
+   "sources": [
+    {
+     "url": "https://www.voiceflow.com/blog/agentic-ai-in-the-contact-center-2026-landscape",
+     "title": "Agentic AI in the contact center: 2026 landscape (Voiceflow)",
+     "quote": "Gartner expects agentic AI to autonomously resolve 80% of common customer service issues by 2029",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2029",
+   "confidence": "medium"
+  },
+  {
+   "ref": "F6",
+   "agent": "hand-run",
+   "claim": "Cisco expects agentic AI to handle 68% of customer service interactions by 2028.",
+   "type": "trend",
+   "entity": "",
+   "module": "market_research",
+   "sources": [
+    {
+     "url": "https://www.voiceflow.com/blog/agentic-ai-in-the-contact-center-2026-landscape",
+     "title": "Agentic AI in the contact center: 2026 landscape (Voiceflow)",
+     "quote": "on track to handle 68% of customer service and support interactions by 2028",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2028",
+   "confidence": "medium"
+  },
+  {
+   "ref": "F7",
+   "agent": "hand-run",
+   "claim": "Deepgram raised a $130M Series C led by AVP at a $1.3B valuation, with Twilio and SAP among new investors.",
+   "type": "funding",
+   "entity": "Deepgram",
+   "module": "market_research",
+   "sources": [
+    {
+     "url": "https://techcrunch.com/2026/01/13/deepgram-raises-130m-at-1-3b-valuation-and-buys-a-yc-ai-startup",
+     "title": "Deepgram raises $130M at $1.3B valuation (TechCrunch)",
+     "quote": "raised $130 million in a Series C round led by AVP at a $1.3 billion valuation",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-01-13",
+   "confidence": "high"
+  },
+  {
+   "ref": "F8",
+   "agent": "hand-run",
+   "claim": "Deepgram acquired YC-backed OfOne, a voice ordering product for quick-service restaurants.",
+   "type": "acquisition",
+   "entity": "Deepgram",
+   "module": "market_research",
+   "sources": [
+    {
+     "url": "https://techcrunch.com/2026/01/13/deepgram-raises-130m-at-1-3b-valuation-and-buys-a-yc-ai-startup",
+     "title": "Deepgram raises $130M at $1.3B valuation (TechCrunch)",
+     "quote": "acquired Y Combinator-backed OfOne, which built a voice AI-powered solution for quick-service restaurants",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-01-13",
+   "confidence": "high"
+  },
+  {
+   "ref": "F9",
+   "agent": "hand-run",
+   "claim": "More than 1,300 organizations use Deepgram's voice AI products, and it was cash-flow positive in 2025.",
+   "type": "product",
+   "entity": "Deepgram",
+   "module": "market_research",
+   "sources": [
+    {
+     "url": "https://techcrunch.com/2026/01/13/deepgram-raises-130m-at-1-3b-valuation-and-buys-a-yc-ai-startup",
+     "title": "Deepgram raises $130M at $1.3B valuation (TechCrunch)",
+     "quote": "more than 1,300 organizations use its voice AI products and models",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-01",
+   "confidence": "medium"
+  },
+  {
+   "ref": "F10",
+   "agent": "hand-run",
+   "claim": "Earlier mega-rounds set the bar: Sesame $250M Series B (Oct 2025), ElevenLabs $180M Series C at $3.3B (Jan 2025), Gradium $70M seed (Dec 2025).",
+   "type": "funding",
+   "entity": "",
+   "module": "market_research",
+   "sources": [
+    {
+     "url": "https://techcrunch.com/2026/01/13/deepgram-raises-130m-at-1-3b-valuation-and-buys-a-yc-ai-startup",
+     "title": "Deepgram raises $130M at $1.3B valuation (TechCrunch)",
+     "quote": "$250 million Series B",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2025",
+   "confidence": "medium"
+  },
+  {
+   "ref": "F11",
+   "agent": "hand-run",
+   "claim": "Modulate raised $25M to bring audio-native models to more developers.",
+   "type": "funding",
+   "entity": "Modulate",
+   "module": "market_research",
+   "sources": [
+    {
+     "url": "https://siliconangle.com/2026/09/28/voice-ai-startup-modulate-raises-25m-to-bring-audio-native-models-to-more-developers/",
+     "title": "Modulate raises $25M (SiliconANGLE)",
+     "quote": "voice AI startup Modulate raises $25M to bring audio native models to more developers",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-09-28",
+   "confidence": "medium"
+  },
+  {
+   "ref": "F12",
+   "agent": "hand-run",
+   "claim": "Coval raised a $28M Series A to stress-test voice AI agents: testing and QA for voice agents is becoming its own segment.",
+   "type": "funding",
+   "entity": "Coval",
+   "module": "market_research",
+   "sources": [
+    {
+     "url": "https://dealroom.co/news/135855-coval-raises-28m-series-a-to-stress-test-voice-ai-agents/",
+     "title": "Coval raises $28M Series A (Dealroom)",
+     "quote": "Coval raises $28M Series A to stress test voice AI agents",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026",
+   "confidence": "medium"
+  },
+  {
+   "ref": "F13",
+   "agent": "hand-run",
+   "claim": "Rime raised a $24M Series A for voice AI (text-to-speech models).",
+   "type": "funding",
+   "entity": "Rime",
+   "module": "market_research",
+   "sources": [
+    {
+     "url": "https://www.cmswire.com/customer-experience/rime-lands-24m-series-a-to-scale-voice-ai/",
+     "title": "Rime lands $24M Series A (CMSWire)",
+     "quote": "Rime lands $24M Series A to scale voice AI",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026",
+   "confidence": "medium"
+  },
+  {
+   "ref": "F14",
+   "agent": "hand-run",
+   "claim": "The market splits into managed enterprise platforms (PolyAI, Parloa, Cognigy), which lead on revenue per customer, and developer platforms (Vapi, Retell, Bland), which grow fastest by call volume.",
+   "type": "positioning",
+   "entity": "",
+   "module": "market_research",
+   "sources": [
+    {
+     "url": "https://www.marketsandmarkets.com/Market-Reports/voice-agents-market-174295232.html",
+     "title": "Voice Agents Market (MarketsandMarkets)",
+     "quote": "Managed enterprise platforms (PolyAI, Parloa, Cognigy) lead by revenue per customer",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "",
+   "confidence": "low"
+  },
+  {
+   "ref": "F15",
+   "agent": "hand-run",
+   "claim": "Developer-platform pricing clusters around $0.05-0.31 per minute: Vapi charges a $0.05/min hosting fee plus pass-through model costs; Retell lists $0.07-0.31/min.",
+   "type": "pricing",
+   "entity": "",
+   "module": "market_research",
+   "sources": [
+    {
+     "url": "https://www.eesel.ai/blog/best-ai-voice-agents",
+     "title": "The 8 best AI voice agents in 2026 (eesel)",
+     "quote": "It charges a $0.05-a-minute hosting fee",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-09",
+   "confidence": "medium"
+  },
+  {
+   "ref": "F16",
+   "agent": "hand-run",
+   "claim": "All-in voice agent APIs price near $0.08/min: ElevenLabs Agents about $0.08 per included minute, Deepgram Voice Agent API $4.50/hour ($0.075/min).",
+   "type": "pricing",
+   "entity": "",
+   "module": "market_research",
+   "sources": [
+    {
+     "url": "https://www.eesel.ai/blog/best-ai-voice-agents",
+     "title": "The 8 best AI voice agents in 2026 (eesel)",
+     "quote": "Pricing is $4.50 an hour, or $0.075 a minute, with the LLM and voice included",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-09",
+   "confidence": "medium"
+  },
+  {
+   "ref": "F17",
+   "agent": "hand-run",
+   "claim": "Enterprise platforms sell on annual contracts: Synthflow from $30,000/year; PolyAI and Parloa are quote-only.",
+   "type": "pricing",
+   "entity": "",
+   "module": "market_research",
+   "sources": [
+    {
+     "url": "https://www.eesel.ai/blog/best-ai-voice-agents",
+     "title": "The 8 best AI voice agents in 2026 (eesel)",
+     "quote": "From $30,000/yr",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-09",
+   "confidence": "low"
+  },
+  {
+   "ref": "F18",
+   "agent": "hand-run",
+   "claim": "Reliability, not latency, is now the bottleneck: even the best model still fails about 31% of realistic support calls.",
+   "type": "trend",
+   "entity": "",
+   "module": "market_research",
+   "sources": [
+    {
+     "url": "https://www.eesel.ai/blog/best-ai-voice-agents",
+     "title": "The 8 best AI voice agents in 2026 (eesel)",
+     "quote": "even the best model still fails about 31% of realistic support calls",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-09-29",
+   "confidence": "medium"
+  },
+  {
+   "ref": "F19",
+   "agent": "hand-run",
+   "claim": "Benchmarks move fast: the top tau-Voice support score went from 56.5% to 68.6% in about eight weeks.",
+   "type": "trend",
+   "entity": "",
+   "module": "market_research",
+   "sources": [
+    {
+     "url": "https://www.eesel.ai/blog/best-ai-voice-agents",
+     "title": "The 8 best AI voice agents in 2026 (eesel)",
+     "quote": "jumped from 56.5% to 68.6% in about eight weeks",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-09",
+   "confidence": "medium"
+  },
+  {
+   "ref": "F20",
+   "agent": "hand-run",
+   "claim": "Model lock-in is a buying risk: platforms tied to one model fall behind quickly.",
+   "type": "trend",
+   "entity": "",
+   "module": "market_research",
+   "sources": [
+    {
+     "url": "https://www.eesel.ai/blog/best-ai-voice-agents",
+     "title": "The 8 best AI voice agents in 2026 (eesel)",
+     "quote": "a platform that ties you to one model will be behind within a quarter",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-09",
+   "confidence": "low"
+  },
+  {
+   "ref": "F21",
+   "agent": "hand-run",
+   "claim": "Buyers are advised to start with one high-volume intent and prove containment and clean escalation before expanding.",
+   "type": "buyer",
+   "entity": "",
+   "module": "market_research",
+   "sources": [
+    {
+     "url": "https://www.voiceflow.com/blog/agentic-ai-in-the-contact-center-2026-landscape",
+     "title": "Agentic AI in the contact center: 2026 landscape (Voiceflow)",
+     "quote": "Start with one high-volume intent, prove containment and clean escalation, then expand.",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-08",
+   "confidence": "medium"
+  },
+  {
+   "ref": "F22",
+   "agent": "hand-run",
+   "claim": "The FCC adopted an NPRM (CG Docket 26-52) proposing limits on offshore customer-service call volume, initially for communications providers.",
+   "type": "regulation",
+   "entity": "",
+   "module": "market_research",
+   "sources": [
+    {
+     "url": "https://www.voiceflow.com/blog/agentic-ai-in-the-contact-center-2026-landscape",
+     "title": "Agentic AI in the contact center: 2026 landscape (Voiceflow)",
+     "quote": "Improving Customer Service and Protecting Consumers through Onshoring",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-03-26",
+   "confidence": "medium"
+  },
+  {
+   "ref": "F23",
+   "agent": "hand-run",
+   "claim": "Public failures shape enterprise caution: Taco Bell withdrew its drive-thru voice AI test after a customer ordered 18,000 water cups.",
+   "type": "trend",
+   "entity": "Taco Bell",
+   "module": "market_research",
+   "sources": [
+    {
+     "url": "https://techcrunch.com/2026/01/13/deepgram-raises-130m-at-1-3b-valuation-and-buys-a-yc-ai-startup",
+     "title": "Deepgram raises $130M at $1.3B valuation (TechCrunch)",
+     "quote": "Taco Bell withdrew its voice AI experiment",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2025",
+   "confidence": "medium"
+  },
+  {
+   "ref": "F24",
+   "agent": "hand-run",
+   "claim": "Vapi reports more than 1 billion calls and over 1 million developers, strongest in financial services, healthcare, insurance and automotive.",
+   "type": "product",
+   "entity": "Vapi",
+   "module": "market_research",
+   "sources": [
+    {
+     "url": "https://siliconangle.com/2026/05/12/vapi-nabs-50m-make-voice-ai-human/",
+     "title": "Vapi nabs $50M (SiliconANGLE)",
+     "quote": "more than 1 billion calls made",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-05-12",
+   "confidence": "medium"
+  },
+  {
+   "ref": "F25",
+   "agent": "hand-run",
+   "claim": "PolyAI describes itself as offering the world's most lifelike AI agents for enterprise.",
+   "type": "positioning",
+   "entity": "PolyAI",
+   "sources": [
+    {
+     "url": "https://www.capterra.com/p/198201/PolyAI/reviews/",
+     "title": "PolyAI reviews (Capterra)",
+     "quote": "PolyAI offers the world's most lifelike AI agents for enterprise.",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "",
+   "confidence": "medium",
+   "module": "competitors"
+  },
+  {
+   "ref": "F26",
+   "agent": "hand-run",
+   "claim": "Capterra says PolyAI serves organizations of various sizes, especially in banking, retail, hospitality, travel, utilities and healthcare.",
+   "type": "icp",
+   "entity": "PolyAI",
+   "sources": [
+    {
+     "url": "https://www.capterra.com/p/198201/PolyAI/reviews/",
+     "title": "PolyAI reviews (Capterra)",
+     "quote": "especially in banking, retail, hospitality, travel, utilities, and healthcare.",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "",
+   "confidence": "medium",
+   "module": "competitors"
+  },
+  {
+   "ref": "F27",
+   "agent": "hand-run",
+   "claim": "PolyAI has a 5.0 rating on Capterra, but from only 3 user reviews.",
+   "type": "sentiment",
+   "entity": "PolyAI",
+   "sources": [
+    {
+     "url": "https://www.capterra.com/p/198201/PolyAI/reviews/",
+     "title": "PolyAI reviews (Capterra)",
+     "quote": "Based on 3 user reviews",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "",
+   "confidence": "medium",
+   "module": "competitors"
+  },
+  {
+   "ref": "F28",
+   "agent": "hand-run",
+   "claim": "A contact-center director on Capterra praised PolyAI's voice as natural and not robotic.",
+   "type": "sentiment",
+   "entity": "PolyAI",
+   "sources": [
+    {
+     "url": "https://www.capterra.com/p/198201/PolyAI/reviews/",
+     "title": "PolyAI reviews (Capterra)",
+     "quote": "It is a real voice and not robotic.",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2022-08",
+   "confidence": "medium",
+   "module": "competitors"
+  },
+  {
+   "ref": "F29",
+   "agent": "hand-run",
+   "claim": "A Capterra reviewer complained that PolyAI's pricing shifts with many factors and asked for one simple price.",
+   "type": "sentiment",
+   "entity": "PolyAI",
+   "sources": [
+    {
+     "url": "https://www.capterra.com/p/198201/PolyAI/reviews/",
+     "title": "PolyAI reviews (Capterra)",
+     "quote": "It would be easier to have one straight forward price.",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-02-10",
+   "confidence": "medium",
+   "module": "competitors"
+  },
+  {
+   "ref": "F30",
+   "agent": "hand-run",
+   "claim": "PolyAI pricing is usage-based, charged per minute of voice automation, and rates are not published (per Quiq, a competitor).",
+   "type": "pricing",
+   "entity": "PolyAI",
+   "sources": [
+    {
+     "url": "https://quiq.com/blog/poly-ai-pricing/",
+     "title": "Poly AI pricing in 2026 (Quiq, a competitor)",
+     "quote": "PolyAI pricing follows a usage-based model, with ongoing voice automation charged per minute.",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-07-20",
+   "confidence": "low",
+   "module": "competitors"
+  },
+  {
+   "ref": "F31",
+   "agent": "hand-run",
+   "claim": "Quiq, a competitor, estimates PolyAI starts at around $150,000 per year for enterprise contact centers.",
+   "type": "pricing",
+   "entity": "PolyAI",
+   "sources": [
+    {
+     "url": "https://quiq.com/blog/poly-ai-pricing/",
+     "title": "Poly AI pricing in 2026 (Quiq, a competitor)",
+     "quote": "Poly AI pricing starts at around $150,000 per year",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-07-20",
+   "confidence": "low",
+   "module": "competitors"
+  },
+  {
+   "ref": "F32",
+   "agent": "hand-run",
+   "claim": "PolyAI says its per-minute price includes maintenance, ongoing tuning, 24/7 support, upgrades, monitoring and a 99.9% SLA (as reported by Quiq).",
+   "type": "product",
+   "entity": "PolyAI",
+   "sources": [
+    {
+     "url": "https://quiq.com/blog/poly-ai-pricing/",
+     "title": "Poly AI pricing in 2026 (Quiq, a competitor)",
+     "quote": "PolyAI states that its per-minute pricing includes maintenance and ongoing performance improvements.",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-07-20",
+   "confidence": "low",
+   "module": "competitors"
+  },
+  {
+   "ref": "F33",
+   "agent": "hand-run",
+   "claim": "Parloa raised $350M at a $3B valuation, led by General Catalyst.",
+   "type": "funding",
+   "entity": "Parloa",
+   "sources": [
+    {
+     "url": "https://siliconangle.com/2026/01/15/parloa-raises-350m-make-enterprise-customer-experience-fully-conversational/",
+     "title": "Parloa raises $350M (SiliconANGLE)",
+     "quote": "raised $350 million in late-stage funding at a $3 billion valuation led by General Catalyst.",
+     "fetched_at": "2026-11-30"
+    },
+    {
+     "url": "https://thenextweb.com/news/parloa-turns-its-350-million-war-chest-into-a-partnership-web-spanning-sap-microsoft-and-openai",
+     "title": "Parloa's partnership web (TNW)",
+     "quote": "The round was led by General Catalyst",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-01-15",
+   "confidence": "high",
+   "module": "competitors"
+  },
+  {
+   "ref": "F34",
+   "agent": "hand-run",
+   "claim": "Parloa has raised more than $560M in under four years.",
+   "type": "funding",
+   "entity": "Parloa",
+   "sources": [
+    {
+     "url": "https://siliconangle.com/2026/01/15/parloa-raises-350m-make-enterprise-customer-experience-fully-conversational/",
+     "title": "Parloa raises $350M (SiliconANGLE)",
+     "quote": "bringing the total capital raised to more than $560 million over less than four years",
+     "fetched_at": "2026-11-30"
+    },
+    {
+     "url": "https://thenextweb.com/news/parloa-turns-its-350-million-war-chest-into-a-partnership-web-spanning-sap-microsoft-and-openai",
+     "title": "Parloa's partnership web (TNW)",
+     "quote": "bringing total capital raised to more than $560 million",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-01-15",
+   "confidence": "high",
+   "module": "competitors"
+  },
+  {
+   "ref": "F35",
+   "agent": "hand-run",
+   "claim": "Parloa's valuation tripled in seven months: its $120M Series C in May 2025 was at $1B.",
+   "type": "funding",
+   "entity": "Parloa",
+   "sources": [
+    {
+     "url": "https://thenextweb.com/news/parloa-turns-its-350-million-war-chest-into-a-partnership-web-spanning-sap-microsoft-and-openai",
+     "title": "Parloa's partnership web (TNW)",
+     "quote": "Parloa went from a $120 million Series C at a $1 billion valuation in May 2025",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2025-05",
+   "confidence": "medium",
+   "module": "competitors"
+  },
+  {
+   "ref": "F36",
+   "agent": "hand-run",
+   "claim": "Parloa passed $50M ARR at the end of 2025 with 150% net revenue retention (company figures).",
+   "type": "gtm",
+   "entity": "Parloa",
+   "sources": [
+    {
+     "url": "https://thenextweb.com/news/parloa-turns-its-350-million-war-chest-into-a-partnership-web-spanning-sap-microsoft-and-openai",
+     "title": "Parloa's partnership web (TNW)",
+     "quote": "The $50 million ARR milestone, reached at the end of 2025",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2025-12",
+   "confidence": "medium",
+   "module": "competitors"
+  },
+  {
+   "ref": "F37",
+   "agent": "hand-run",
+   "claim": "SAP invested in Parloa and is building Parloa's agents into SAP Service Cloud.",
+   "type": "gtm",
+   "entity": "Parloa",
+   "sources": [
+    {
+     "url": "https://thenextweb.com/news/parloa-turns-its-350-million-war-chest-into-a-partnership-web-spanning-sap-microsoft-and-openai",
+     "title": "Parloa's partnership web (TNW)",
+     "quote": "SAP has made a strategic investment in Parloa and is integrating its AI agents into SAP Service Cloud",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026",
+   "confidence": "medium",
+   "module": "competitors"
+  },
+  {
+   "ref": "F38",
+   "agent": "hand-run",
+   "claim": "Parloa sells through partners: SAP, Microsoft, OpenAI, Five9 and Epic.",
+   "type": "gtm",
+   "entity": "Parloa",
+   "sources": [
+    {
+     "url": "https://thenextweb.com/news/parloa-turns-its-350-million-war-chest-into-a-partnership-web-spanning-sap-microsoft-and-openai",
+     "title": "Parloa's partnership web (TNW)",
+     "quote": "has announced strategic partnerships with SAP, Microsoft, OpenAI, Five9, and Epic",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026",
+   "confidence": "medium",
+   "module": "competitors"
+  },
+  {
+   "ref": "F39",
+   "agent": "hand-run",
+   "claim": "Parloa customers include Fortune 200 firms such as Allianz, Booking Holdings, HealthEquity, SAP and Swiss Life.",
+   "type": "icp",
+   "entity": "Parloa",
+   "sources": [
+    {
+     "url": "https://siliconangle.com/2026/01/15/parloa-raises-350m-make-enterprise-customer-experience-fully-conversational/",
+     "title": "Parloa raises $350M (SiliconANGLE)",
+     "quote": "Parloa is used by Fortune 200 companies and global partners, including Allianz SE",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-01-15",
+   "confidence": "medium",
+   "module": "competitors"
+  },
+  {
+   "ref": "F40",
+   "agent": "hand-run",
+   "claim": "Parloa positions itself as the management layer for deploying, testing and optimizing AI agents on any enterprise stack.",
+   "type": "positioning",
+   "entity": "Parloa",
+   "sources": [
+    {
+     "url": "https://thenextweb.com/news/parloa-turns-its-350-million-war-chest-into-a-partnership-web-spanning-sap-microsoft-and-openai",
+     "title": "Parloa's partnership web (TNW)",
+     "quote": "positions itself as the management layer for deploying, testing, and optimising AI agents",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "",
+   "confidence": "medium",
+   "module": "competitors"
+  },
+  {
+   "ref": "F41",
+   "agent": "hand-run",
+   "claim": "Sierra raised $950M led by Tiger Global and GV at a valuation above $15B.",
+   "type": "funding",
+   "entity": "Sierra",
+   "sources": [
+    {
+     "url": "https://builtin.com/articles/sierra-raises-950m-15b-valuation-20260505",
+     "title": "Sierra raises $950M (Built In)",
+     "quote": "a $950 million round of funding led by Tiger Global and GV",
+     "fetched_at": "2026-11-30"
+    },
+    {
+     "url": "https://www.cmswire.com/customer-experience/sierra-raises-950m-at-15b-valuation-eyes-transformation-beyond-customer-support/",
+     "title": "Sierra raises $950M (CMSWire)",
+     "quote": "valuing the company at more than $15 billion",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-05-04",
+   "confidence": "high",
+   "module": "competitors"
+  },
+  {
+   "ref": "F42",
+   "agent": "hand-run",
+   "claim": "Sierra's valuation went from $4.5B (late 2024) to $10B (Sept 2025) to over $15B (May 2026).",
+   "type": "funding",
+   "entity": "Sierra",
+   "sources": [
+    {
+     "url": "https://www.cmswire.com/customer-experience/sierra-raises-950m-at-15b-valuation-eyes-transformation-beyond-customer-support/",
+     "title": "Sierra raises $950M (CMSWire)",
+     "quote": "followed by a $350 million raise in September 2025 that pushed its valuation to $10 billion",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2025-09",
+   "confidence": "medium",
+   "module": "competitors"
+  },
+  {
+   "ref": "F43",
+   "agent": "hand-run",
+   "claim": "Sierra says it serves 40% of the Fortune 50.",
+   "type": "icp",
+   "entity": "Sierra",
+   "sources": [
+    {
+     "url": "https://builtin.com/articles/sierra-raises-950m-15b-valuation-20260505",
+     "title": "Sierra raises $950M (Built In)",
+     "quote": "The company, which serves 40 percent of the Fortune 50, is valued at more than $15 billion.",
+     "fetched_at": "2026-11-30"
+    },
+    {
+     "url": "https://www.cmswire.com/customer-experience/sierra-raises-950m-at-15b-valuation-eyes-transformation-beyond-customer-support/",
+     "title": "Sierra raises $950M (CMSWire)",
+     "quote": "The company now counts more than 40% of the Fortune 50 among its customers",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-05-04",
+   "confidence": "high",
+   "module": "competitors"
+  },
+  {
+   "ref": "F44",
+   "agent": "hand-run",
+   "claim": "Sierra deployments span insurance, home lending, banking, healthcare, telecom and retail.",
+   "type": "icp",
+   "entity": "Sierra",
+   "sources": [
+    {
+     "url": "https://builtin.com/articles/sierra-raises-950m-15b-valuation-20260505",
+     "title": "Sierra raises $950M (Built In)",
+     "quote": "to power customer interactions across insurance, home lending, banking, healthcare, telecommunications and retail",
+     "fetched_at": "2026-11-30"
+    },
+    {
+     "url": "https://www.cmswire.com/customer-experience/sierra-raises-950m-at-15b-valuation-eyes-transformation-beyond-customer-support/",
+     "title": "Sierra raises $950M (CMSWire)",
+     "quote": "Customer deployments span insurance, home lending, banking, healthcare, telecommunications and retail",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-05",
+   "confidence": "high",
+   "module": "competitors"
+  },
+  {
+   "ref": "F45",
+   "agent": "hand-run",
+   "claim": "Sierra passed $150M ARR per a February 2026 update.",
+   "type": "gtm",
+   "entity": "Sierra",
+   "sources": [
+    {
+     "url": "https://www.cmswire.com/customer-experience/sierra-raises-950m-at-15b-valuation-eyes-transformation-beyond-customer-support/",
+     "title": "Sierra raises $950M (CMSWire)",
+     "quote": "A February 2026 update reported more than $150 million in ARR.",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-02",
+   "confidence": "medium",
+   "module": "competitors"
+  },
+  {
+   "ref": "F46",
+   "agent": "hand-run",
+   "claim": "Sierra pitches agents that manage long-term customer relationships (sales, retention, loyalty), not just one-off support deflection.",
+   "type": "positioning",
+   "entity": "Sierra",
+   "sources": [
+    {
+     "url": "https://www.cmswire.com/customer-experience/sierra-raises-950m-at-15b-valuation-eyes-transformation-beyond-customer-support/",
+     "title": "Sierra raises $950M (CMSWire)",
+     "quote": "Rather than building agents to have one and done conversations, you'll build agents that manage relationships",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-05",
+   "confidence": "medium",
+   "module": "competitors"
+  },
+  {
+   "ref": "F47",
+   "agent": "hand-run",
+   "claim": "Nordstrom launched a Sierra-built voice agent, Nora, in five weeks.",
+   "type": "launch",
+   "entity": "Sierra",
+   "sources": [
+    {
+     "url": "https://www.cmswire.com/customer-experience/sierra-raises-950m-at-15b-valuation-eyes-transformation-beyond-customer-support/",
+     "title": "Sierra raises $950M (CMSWire)",
+     "quote": "Nordstrom launched a voice agent called Nora in five weeks",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026",
+   "confidence": "medium",
+   "module": "competitors"
+  },
+  {
+   "ref": "F48",
+   "agent": "hand-run",
+   "claim": "Retell AI's pay-as-you-go voice agents cost $0.07-$0.31 per minute.",
+   "type": "pricing",
+   "entity": "Retell AI",
+   "sources": [
+    {
+     "url": "https://retellai.com/pricing",
+     "title": "Retell AI pricing",
+     "quote": "$0.07-$0.31 / min for AI Voice Agents",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-11",
+   "confidence": "high",
+   "module": "competitors"
+  },
+  {
+   "ref": "F49",
+   "agent": "hand-run",
+   "claim": "Retell AI has a $0 start with $10 in free credits.",
+   "type": "pricing",
+   "entity": "Retell AI",
+   "sources": [
+    {
+     "url": "https://retellai.com/pricing",
+     "title": "Retell AI pricing",
+     "quote": "Go live in minutes with $10 in free credits.",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-11",
+   "confidence": "high",
+   "module": "competitors"
+  },
+  {
+   "ref": "F50",
+   "agent": "hand-run",
+   "claim": "Retell AI includes 20 concurrent calls; each extra concurrent call costs $8 per month.",
+   "type": "pricing",
+   "entity": "Retell AI",
+   "sources": [
+    {
+     "url": "https://retellai.com/pricing",
+     "title": "Retell AI pricing",
+     "quote": "Additional capacity is $8 per concurrent call per month.",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-11",
+   "confidence": "high",
+   "module": "competitors"
+  },
+  {
+   "ref": "F51",
+   "agent": "hand-run",
+   "claim": "Retell AI's Enterprise plan is custom-priced for higher reliability, compliance and dedicated support.",
+   "type": "pricing",
+   "entity": "Retell AI",
+   "sources": [
+    {
+     "url": "https://retellai.com/pricing",
+     "title": "Retell AI pricing",
+     "quote": "Purpose-built for organizations that demand higher reliability, tighter compliance, and dedicated support",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-11",
+   "confidence": "high",
+   "module": "competitors"
+  },
+  {
+   "ref": "F52",
+   "agent": "hand-run",
+   "claim": "Retell AI positions itself as the way to build, deploy and manage human-sounding voice agents that scale.",
+   "type": "positioning",
+   "entity": "Retell AI",
+   "sources": [
+    {
+     "url": "https://retellai.com/pricing",
+     "title": "Retell AI pricing",
+     "quote": "Build, deploy, and manage next-generation AI voice agents that sound human, execute tasks, and scale effortlessly.",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-11",
+   "confidence": "high",
+   "module": "competitors"
+  },
+  {
+   "ref": "F53",
+   "agent": "hand-run",
+   "claim": "Retell AI says it is SOC 2 certified and HIPAA-ready, with SSO on Enterprise.",
+   "type": "product",
+   "entity": "Retell AI",
+   "sources": [
+    {
+     "url": "https://retellai.com/pricing",
+     "title": "Retell AI pricing",
+     "quote": "SOC 2 certified, HIPAA-ready, with SSO and custom compliance terms.",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-11",
+   "confidence": "high",
+   "module": "competitors"
+  },
+  {
+   "ref": "F54",
+   "agent": "hand-run",
+   "claim": "A competitor blog (Zeeg) says Retell Enterprise starts at $8,000, which Retell's own page does not confirm.",
+   "type": "pricing",
+   "entity": "Retell AI",
+   "sources": [
+    {
+     "url": "https://zeeg.me/en/blog/post/retell-ai-pricing-guide",
+     "title": "Retell AI pricing guide (Zeeg, a competitor)",
+     "quote": "Retell's Enterprise plan starts at $8,000",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-04-24",
+   "confidence": "low",
+   "module": "competitors"
+  },
+  {
+   "ref": "F55",
+   "agent": "hand-run",
+   "claim": "The most common Retell complaint on G2 (per Zeeg) is that real spend climbs faster than the headline per-minute rate.",
+   "type": "sentiment",
+   "entity": "Retell AI",
+   "sources": [
+    {
+     "url": "https://zeeg.me/en/blog/post/retell-ai-pricing-guide",
+     "title": "Retell AI pricing guide (Zeeg, a competitor)",
+     "quote": "The most common pricing complaint is that real spend ramps up faster than the headline rate suggests.",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-04",
+   "confidence": "low",
+   "module": "competitors"
+  },
+  {
+   "ref": "F56",
+   "agent": "hand-run",
+   "claim": "Retell AI is a developer-oriented platform for building voice agents.",
+   "type": "icp",
+   "entity": "Retell AI",
+   "sources": [
+    {
+     "url": "https://zeeg.me/en/blog/post/retell-ai-pricing-guide",
+     "title": "Retell AI pricing guide (Zeeg, a competitor)",
+     "quote": "Retell AI is a developer-oriented platform for building and deploying AI voice agents.",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-04",
+   "confidence": "low",
+   "module": "competitors"
+  },
+  {
+   "ref": "F57",
+   "agent": "hand-run",
+   "claim": "Vapi raised a $50M Series B led by Peak XV, bringing total funding to $72M.",
+   "type": "funding",
+   "entity": "Vapi",
+   "sources": [
+    {
+     "url": "https://siliconangle.com/2026/05/12/vapi-nabs-50m-make-voice-ai-human/",
+     "title": "Vapi nabs $50M (SiliconANGLE)",
+     "quote": "Peak XV led the Series B funding round",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-05-12",
+   "confidence": "medium",
+   "module": "competitors"
+  },
+  {
+   "ref": "F58",
+   "agent": "hand-run",
+   "claim": "Vapi is voice AI middleware: it connects LLMs such as GPT and Claude to speech-to-text and text-to-speech engines.",
+   "type": "positioning",
+   "entity": "Vapi",
+   "sources": [
+    {
+     "url": "https://siliconangle.com/2026/05/12/vapi-nabs-50m-make-voice-ai-human/",
+     "title": "Vapi nabs $50M (SiliconANGLE)",
+     "quote": "Vapi builds voice AI infrastructure, the middleware that connects AI models",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-05-12",
+   "confidence": "medium",
+   "module": "competitors"
+  },
+  {
+   "ref": "F59",
+   "agent": "hand-run",
+   "claim": "Vapi reports over 1 million developers, 2.7 million agents and 1 billion calls.",
+   "type": "gtm",
+   "entity": "Vapi",
+   "sources": [
+    {
+     "url": "https://siliconangle.com/2026/05/12/vapi-nabs-50m-make-voice-ai-human/",
+     "title": "Vapi nabs $50M (SiliconANGLE)",
+     "quote": "more than 1 million developers, more than 2.7 million unique AI agents",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-05-12",
+   "confidence": "medium",
+   "module": "competitors"
+  },
+  {
+   "ref": "F60",
+   "agent": "hand-run",
+   "claim": "Vapi's strongest traction is in financial services, healthcare and insurance, plus automotive and workforce management.",
+   "type": "icp",
+   "entity": "Vapi",
+   "sources": [
+    {
+     "url": "https://siliconangle.com/2026/05/12/vapi-nabs-50m-make-voice-ai-human/",
+     "title": "Vapi nabs $50M (SiliconANGLE)",
+     "quote": "found its strongest customer traction in financial services, healthcare, insurance",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-05-12",
+   "confidence": "medium",
+   "module": "competitors"
+  },
+  {
+   "ref": "F61",
+   "agent": "hand-run",
+   "claim": "Amazon Ring went from zero to production on Vapi in two weeks and runs all inbound volume through it.",
+   "type": "sentiment",
+   "entity": "Vapi",
+   "sources": [
+    {
+     "url": "https://siliconangle.com/2026/05/12/vapi-nabs-50m-make-voice-ai-human/",
+     "title": "Vapi nabs $50M (SiliconANGLE)",
+     "quote": "We went from zero to production in two weeks",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-05-12",
+   "confidence": "medium",
+   "module": "competitors"
+  },
+  {
+   "ref": "F62",
+   "agent": "hand-run",
+   "claim": "Vapi charges a $0.05/min hosting fee with model costs passed through (per eesel).",
+   "type": "pricing",
+   "entity": "Vapi",
+   "sources": [
+    {
+     "url": "https://www.eesel.ai/blog/best-ai-voice-agents",
+     "title": "Best AI voice agents in 2026 (eesel)",
+     "quote": "It charges a $0.05-a-minute hosting fee",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-09-29",
+   "confidence": "low",
+   "module": "competitors"
+  },
+  {
+   "ref": "F63",
+   "agent": "hand-run",
+   "claim": "Vapi's HIPAA compliance is a $2,000/month add-on (per eesel).",
+   "type": "pricing",
+   "entity": "Vapi",
+   "sources": [
+    {
+     "url": "https://www.eesel.ai/blog/best-ai-voice-agents",
+     "title": "Best AI voice agents in 2026 (eesel)",
+     "quote": "HIPAA sits on top as a $2,000-a-month add-on.",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-09-29",
+   "confidence": "low",
+   "module": "competitors"
+  },
+  {
+   "ref": "F64",
+   "agent": "hand-run",
+   "claim": "A G2 reviewer (cited by eesel) said Vapi doubled its HIPAA price overnight without warning and that support was poor.",
+   "type": "sentiment",
+   "entity": "Vapi",
+   "sources": [
+    {
+     "url": "https://www.eesel.ai/blog/best-ai-voice-agents",
+     "title": "Best AI voice agents in 2026 (eesel)",
+     "quote": "They doubled the price for HIPAA compliance overnight with no warning",
+     "fetched_at": "2026-11-30"
+    }
+   ],
+   "date_of_fact": "2026-09",
+   "confidence": "low",
+   "module": "competitors"
+  }
+ ],
+ "reports": [
+  {
+   "module": "summary",
+   "title": "Voice AI agents for customer service: market and competitors",
+   "markdown": "**Bottom line:** voice AI for customer service is real, funded and moving fast, but the money is splitting into two very different businesses. Enterprise platforms (Sierra, Parloa, PolyAI) sell large annual contracts to big enterprises [F43] [F39]. Developer platforms (Vapi, Retell) sell minutes at $0.05-0.31 each to builders. A new entrant has to pick one side.\n\n**What we found**\n\n- **Capital is concentrating at the top.** Sierra raised $950M at over $15B [F41] and Parloa $350M at $3B [F33], with Parloa's valuation tripling in seven months [F35]. Deepgram reached $1.3B on the infrastructure side [F7].\n- **Revenue is real, not just hype.** Sierra passed $150M ARR [F45]; Parloa passed $50M with 150% net revenue retention [F36]. Both are company figures, not audited.\n- **The market size is uncertain.** Estimates range from $14-20B by 2030 [F3] to $27B by 2032 [F2]; neither has a primary source we could check, so treat them as direction, not fact.\n- **Reliability is the open problem.** The best model still fails about 31% of realistic support calls [F18], although benchmark scores jumped 12 points in eight weeks [F19]. Buyers are told to start with one high-volume intent and prove it [F21].\n- **Pricing pain shows up in reviews on both sides.** PolyAI buyers want one simple price [F29]; Retell and Vapi users say real spend rises faster than the headline rate [F55] [F64].\n\n**Gaps worth a PM's attention**\n\n1. **Testing and QA for voice agents** is becoming its own category (Coval raised $28M for it) [F12], and Parloa now pitches itself as the layer for testing and optimizing agents [F40].\n2. **Predictable pricing** for mid-market buyers sits between $0.05/min developer tools and $150K/year enterprise contracts [F31] [F15].\n3. **Model choice:** platforms tied to one model fall behind within a quarter [F20].\n\n_Confidence:_ funding and pricing-page facts are well sourced. Market sizes and competitor-written pricing estimates are marked weak in the Evidence tab.\n",
+   "data": {
+    "open_questions": [
+     "Which customer-service intents have the highest call volume and the lowest risk to automate first?",
+     "What do mid-market contact centers pay today per resolved call, and would they switch for a fixed price?",
+     "How do buyers test a voice agent before launch, and who owns that work?",
+     "Will the FCC onshoring proposal widen beyond communications providers?"
+    ]
+   }
+  },
+  {
+   "module": "market_research",
+   "title": "Market research",
+   "markdown": "## Size and growth\n\nPublished estimates disagree. One analyst listing puts voice agents at $2.32B in 2025 [F1], growing to $27.45B by 2032 [F2]. Analysts quoted by TechCrunch say $14-20B by 2030 [F3]. Forecasts from Gartner (80% of common service issues resolved autonomously by 2029) [F5] and Cisco (68% of interactions by 2028) [F6] point the same way. The economic pitch is simple: a human-handled call costs about $7, versus cents per minute for an AI agent [F4], though that framing comes from vendors.\n\n## Where the money goes\n\n- **Platforms:** Sierra [F41], Parloa [F33], Vapi [F57].\n- **Infrastructure:** Deepgram ($130M, and it bought OfOne for restaurant ordering) [F7] [F8]; Modulate [F11] and Rime [F13] in speech models; Sesame, ElevenLabs and Gradium raised large rounds in 2025 [F10].\n- **Tooling:** Coval, for stress-testing voice agents [F12].\n\n## How the market is structured\n\nThe market splits into managed enterprise platforms, which lead on revenue per customer, and developer platforms, which lead on call volume [F14].\n\n- **Developer pricing:** $0.05-0.31 per minute [F15], with all-in APIs near $0.08/min [F16].\n- **Enterprise pricing:** annual contracts, often quote-only [F17].\n\n## Trends to watch\n\n- **Reliability over latency.** The top model fails about 31% of realistic calls [F18], but scores are rising fast [F19].\n- **Model lock-in risk.** Platforms tied to one model age quickly [F20].\n- **Regulation.** The FCC proposed limits on offshore customer-service calls [F22], which could push more volume to automation.\n- **Public failures.** Taco Bell pulled its drive-thru voice AI test after a viral mistake [F23], and enterprise buyers remember it.\n\n## How buyers buy\n\nStart with one high-volume intent, prove containment and clean escalation to a human, then expand [F21].\n",
+   "data": {}
+  },
+  {
+   "module": "competitors",
+   "title": "Competitor analysis",
+   "markdown": "Five competitors were profiled: three enterprise platforms and two developer platforms.\n\n- **Sierra** is the category leader by capital and logos: over $15B valuation [F41], 40% of the Fortune 50 [F43], over $150M ARR [F45]. It sells relationship-managing agents, not just deflection [F46].\n- **Parloa** grows through partners. SAP invested and resells it in Service Cloud [F37], with Microsoft, OpenAI, Five9 and Epic alongside [F38]. Its customers include Fortune 200 firms such as Allianz and Swiss Life [F39].\n- **PolyAI** leads on voice quality [F28] for banking, retail, hospitality and travel [F26]. Pricing is per minute and unpublished [F30], estimated by a competitor at about $150K a year [F31].\n- **Retell AI** is the most transparent on price: $0.07-0.31/min, $10 free credits, and 20 concurrent calls included [F48] [F49] [F50]. It is SOC 2 and HIPAA-ready [F53].\n- **Vapi** is developer middleware with over 1 million developers and 1 billion calls [F59]. It charges a $0.05/min fee plus model costs [F62], and HIPAA is a $2,000/month add-on [F63].\n\n**Read-across:** enterprise players compete on outcomes, integrations and trust. Developer players compete on price, speed to production (Amazon Ring went live on Vapi in two weeks [F61]) and flexibility. Price predictability is a weak spot on both sides [F29] [F55].\n",
+   "data": {
+    "matrix": [
+     {
+      "competitor": "Sierra",
+      "kind": "Enterprise platform",
+      "positioning": "Agents that manage long-term customer relationships, beyond deflection",
+      "icp": "Fortune 50 and large enterprises in insurance, lending, banking, healthcare, telecom and retail",
+      "pricing": "Not published",
+      "gtm": "Direct enterprise sales; $150M+ ARR (Feb 2026)",
+      "strengths": "Logos (40% of Fortune 50), fast launches (Nordstrom in 5 weeks), $950M raise",
+      "weaknesses": "Price not public; built for very large buyers",
+      "citations": [
+       "F41",
+       "F43",
+       "F44",
+       "F45",
+       "F46",
+       "F47"
+      ]
+     },
+     {
+      "competitor": "Parloa",
+      "kind": "Enterprise platform",
+      "positioning": "Management layer to deploy, test and optimize AI agents on any stack",
+      "icp": "Fortune 200 (Allianz, Booking, Swiss Life, SAP)",
+      "pricing": "Not published",
+      "gtm": "Partner-led: SAP Service Cloud, Microsoft, OpenAI, Five9, Epic",
+      "strengths": "Partner distribution, 150% net revenue retention, $560M+ raised",
+      "weaknesses": "Price not public; depends on partner channels",
+      "citations": [
+       "F33",
+       "F36",
+       "F37",
+       "F38",
+       "F39",
+       "F40"
+      ]
+     },
+     {
+      "competitor": "PolyAI",
+      "kind": "Enterprise platform",
+      "positioning": "Most lifelike voice agents for enterprise",
+      "icp": "Banking, retail, hospitality, travel, utilities, healthcare",
+      "pricing": "Per minute, unpublished; ~$150K/yr estimate (competitor)",
+      "gtm": "Direct enterprise sales",
+      "strengths": "Natural-sounding voice; support and SLA bundled in price",
+      "weaknesses": "Opaque, variable pricing; very few public reviews",
+      "citations": [
+       "F25",
+       "F26",
+       "F28",
+       "F29",
+       "F31",
+       "F32"
+      ]
+     },
+     {
+      "competitor": "Retell AI",
+      "kind": "Developer platform",
+      "positioning": "Build, deploy and manage human-sounding voice agents",
+      "icp": "Developers and builders; Enterprise tier for regulated buyers",
+      "pricing": "$0.07-0.31/min, $10 free credits, custom Enterprise",
+      "gtm": "Self-serve, product-led",
+      "strengths": "Transparent pricing, SOC 2 and HIPAA-ready, free start",
+      "weaknesses": "Real spend climbs above headline rate",
+      "citations": [
+       "F48",
+       "F49",
+       "F50",
+       "F52",
+       "F53",
+       "F55"
+      ]
+     },
+     {
+      "competitor": "Vapi",
+      "kind": "Developer platform",
+      "positioning": "Voice AI middleware linking LLMs to speech engines",
+      "icp": "1M+ developers; strongest in financial services, healthcare, insurance",
+      "pricing": "$0.05/min hosting + model costs; HIPAA $2,000/mo",
+      "gtm": "Self-serve developer community; $72M raised",
+      "strengths": "Scale (1B calls), speed to production, model choice",
+      "weaknesses": "HIPAA price changes and support complaints",
+      "citations": [
+       "F57",
+       "F58",
+       "F59",
+       "F60",
+       "F62",
+       "F63",
+       "F64"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

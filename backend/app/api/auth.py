@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.db import get_session
 from app.models import Membership, User, Workspace
+from app.samples import add_sample_reports
 from app.schemas import LoginIn, SignupIn, TokenOut
 from app.security import Principal, current_principal, hash_password, issue_token, verify_password
 from app.usage import usage_summary
@@ -29,6 +30,8 @@ def signup(body: SignupIn, session: Session = Depends(get_session)) -> TokenOut:
     session.add_all([user, workspace])
     session.flush()
     session.add(Membership(user_id=user.id, workspace_id=workspace.id, role="owner"))
+    if settings.sample_reports:
+        add_sample_reports(session, workspace.id, user.id)
     session.commit()
     return TokenOut(token=issue_token(user.id, workspace.id), user_id=user.id, workspace_id=workspace.id)
 
