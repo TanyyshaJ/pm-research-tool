@@ -31,6 +31,20 @@ Cost control: cheapest model per job, research models never read raw pages, the 
 | Standard | 4 angles, 12 competitors | ~$2.75 | $4.50 |
 | Deep | 6 angles, 25 competitors | ~$7.50 | $12.00 |
 
+## Free engine (v2, in progress)
+
+v2 runs on free tiers only: open-weight models (gpt-oss, Qwen) on Groq, OpenRouter and Cloudflare, Gemini Flash as a closed-weight fallback whose findings carry a caution label, DuckDuckGo or self-hosted SearXNG for search, and our own page reader. Plan: [v2 plan](https://claude.ai/artifact/5yZQYRQhYAAsK4qbqi2qHM).
+
+```bash
+cd backend && pip install -e ".[free]"
+export GROQ_API_KEY=...        # free at console.groq.com (any one key is enough)
+export GEMINI_API_KEY=...      # optional fallback, free at aistudio.google.com
+export OPENROUTER_API_KEY=...  # optional overflow, free at openrouter.ai
+python -m scripts.phase0_free  # Voice AI + test management, prints tokens, time and 429s
+```
+
+`app/engine/`: `providers.py` (free tiers and limits), `limiter.py` + `router.py` (keeps every call inside free limits, falls back on 429), `search.py`, `reader.py`, `ranker.py` (passage picking so models never read whole pages), `evidence.py` (findings whose quote isn't on the page are dropped), `agents.py` (Market and Competitors, run in parallel).
+
 ## Run it locally
 
 Requirements: Python 3.11+, Node 20+. Postgres is optional for local dev (SQLite is the default).
