@@ -52,6 +52,18 @@ Postgres: `docker compose up -d db`, set `DATABASE_URL=postgresql+psycopg://pmr:
 
 Tests: `cd backend && pytest`.
 
+### Real reports with no API cost
+
+`docs/reports/` holds two real Quick-depth reports researched by hand on 2026-11-30 (Voice AI for customer service, and test management platforms), with every claim linked to its source. To read them in the app, sign up at http://localhost:3000/signup, then load them into your workspace:
+
+```bash
+cd backend
+python -m scripts.import_report ../docs/reports/voice-ai.json --email you@example.com
+python -m scripts.import_report ../docs/reports/test-management.json --email you@example.com
+```
+
+They appear on the home page as finished runs. The findings and report text live in `docs/reports/src/`; run `python docs/reports/src/build.py` after editing them.
+
 ## Layout
 
 ```

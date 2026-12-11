@@ -1,0 +1,548 @@
+[
+ {
+  "claim": "TestRail describes itself as an independent, platform-agnostic hub for creating and managing test cases and runs.",
+  "type": "positioning",
+  "entity": "TestRail",
+  "sources": [
+   {
+    "url": "https://www.testrail.com/blog/tricentis-competitors/",
+    "title": "8 qTest by Tricentis Competitors: A 2026 Guide for QA Buyers",
+    "quote": "As an independent, platform-agnostic hub, it lets you create, update, and version test cases"
+   }
+  ],
+  "date_of_fact": "2026-01-23",
+  "confidence": "high"
+ },
+ {
+  "claim": "TestRail's own guide says it is best for medium-to-large global QA teams where test management complexity, traceability and integrations matter.",
+  "type": "icp",
+  "entity": "TestRail",
+  "sources": [
+   {
+    "url": "https://www.testrail.com/blog/tricentis-competitors/",
+    "title": "8 qTest by Tricentis Competitors: A 2026 Guide for QA Buyers",
+    "quote": "Medium-to-large global QA teams where test management complexity, traceability, and tool integration are priorities"
+   }
+  ],
+  "date_of_fact": "2026-01-23",
+  "confidence": "high"
+ },
+ {
+  "claim": "TestRail's blog lists Professional at $38 per seat per month and Enterprise at $76 per seat per month for 1-20 users.",
+  "type": "pricing",
+  "entity": "TestRail",
+  "sources": [
+   {
+    "url": "https://www.testrail.com/blog/tricentis-competitors/",
+    "title": "8 qTest by Tricentis Competitors: A 2026 Guide for QA Buyers",
+    "quote": "Professional: $38 per seat/month for 1-20 users, discounts per seat for bigger teams"
+   }
+  ],
+  "date_of_fact": "2026-01-23",
+  "confidence": "high"
+ },
+ {
+  "claim": "TestRail promotes a TestRail Essentials plan at $22 per user for teams of five or fewer.",
+  "type": "pricing",
+  "entity": "TestRail",
+  "sources": [
+   {
+    "url": "https://www.testrail.com/blog/tricentis-competitors/",
+    "title": "8 qTest by Tricentis Competitors: A 2026 Guide for QA Buyers",
+    "quote": "TestRail Essentials\u2014$22/user for teams of five or fewer"
+   }
+  ],
+  "date_of_fact": "",
+  "confidence": "high"
+ },
+ {
+  "claim": "Vendr reports a median TestRail buyer pays $20,520 per year, based on 30 purchases.",
+  "type": "pricing",
+  "entity": "TestRail",
+  "sources": [
+   {
+    "url": "https://www.vendr.com/marketplace/testrail",
+    "title": "TestRail",
+    "quote": "Based on data from 30 purchases."
+   }
+  ],
+  "date_of_fact": "",
+  "confidence": "medium"
+ },
+ {
+  "claim": "TestRail launched new AI features that generate test cases from requirements, user stories, or acceptance criteria.",
+  "type": "launch",
+  "entity": "TestRail",
+  "sources": [
+   {
+    "url": "https://www.testrail.com/blog/tricentis-competitors/",
+    "title": "8 qTest by Tricentis Competitors: A 2026 Guide for QA Buyers",
+    "quote": "automatically generating test cases from requirements, user stories, or acceptance criteria"
+   }
+  ],
+  "date_of_fact": "",
+  "confidence": "high"
+ },
+ {
+  "claim": "A Capterra reviewer (QA Manager) rated TestRail 4 out of 5 and said its value for money is good.",
+  "type": "sentiment",
+  "entity": "TestRail",
+  "sources": [
+   {
+    "url": "https://www.capterra.com/p/128204/TestRail/pricing/",
+    "title": "TestRail Pricing 2026 | Capterra",
+    "quote": "Value for money is good."
+   }
+  ],
+  "date_of_fact": "",
+  "confidence": "medium"
+ },
+ {
+  "claim": "A Capterra reviewer rated TestRail 1 out of 5 and said it has become 'horrific' since it was bought out.",
+  "type": "sentiment",
+  "entity": "TestRail",
+  "sources": [
+   {
+    "url": "https://www.capterra.com/p/128204/TestRail/pricing/",
+    "title": "TestRail Pricing 2026 | Capterra",
+    "quote": "Since it was bought out, it is now horrific."
+   }
+  ],
+  "date_of_fact": "",
+  "confidence": "medium"
+ },
+ {
+  "claim": "SmartBear markets Zephyr as a Jira-native test management and automation platform.",
+  "type": "positioning",
+  "entity": "Zephyr (SmartBear)",
+  "sources": [
+   {
+    "url": "https://smartbear.com/product/zephyr/",
+    "title": "Enterprise Test Management for Jira | SmartBear Zephyr",
+    "quote": "the bestselling Jira-native test management and automation platform"
+   }
+  ],
+  "date_of_fact": "",
+  "confidence": "high"
+ },
+ {
+  "claim": "SmartBear says Zephyr supports development natively on Jira and also on-premises.",
+  "type": "positioning",
+  "entity": "Zephyr (SmartBear)",
+  "sources": [
+   {
+    "url": "https://smartbear.com/product/zephyr/",
+    "title": "Enterprise Test Management for Jira | SmartBear Zephyr",
+    "quote": "support development natively on Jira as well as securely on-premises"
+   }
+  ],
+  "date_of_fact": "",
+  "confidence": "high"
+ },
+ {
+  "claim": "On the Atlassian Marketplace, Zephyr Advanced includes parallel testing and cross-browser testing on top of the Standard tier.",
+  "type": "pricing",
+  "entity": "Zephyr (SmartBear)",
+  "sources": [
+   {
+    "url": "https://marketplace.atlassian.com/apps/1213259/zephyr-test-management-and-automation-for-jira?tab=pricing",
+    "title": "Zephyr - Test Management and Automation for Jira - Pricing | Atlassian Marketplace",
+    "quote": "Run automation tests concurrently to reduce overall testing time."
+   }
+  ],
+  "date_of_fact": "",
+  "confidence": "high"
+ },
+ {
+  "claim": "Zephyr's Standard tier includes Zephyr Skills for Rovo, which bulk-generates test cases from a Jira issue or prompt.",
+  "type": "launch",
+  "entity": "Zephyr (SmartBear)",
+  "sources": [
+   {
+    "url": "https://marketplace.atlassian.com/apps/1213259/zephyr-test-management-and-automation-for-jira?tab=pricing",
+    "title": "Zephyr - Test Management and Automation for Jira - Pricing | Atlassian Marketplace",
+    "quote": "Bulk-generate test cases from a Jira issue or prompt."
+   }
+  ],
+  "date_of_fact": "",
+  "confidence": "high"
+ },
+ {
+  "claim": "Zephyr offers a SmartBear MCP integration that lets users query Zephyr test data in natural language from AI tools such as Claude.",
+  "type": "launch",
+  "entity": "Zephyr (SmartBear)",
+  "sources": [
+   {
+    "url": "https://marketplace.atlassian.com/apps/1213259/zephyr-test-management-and-automation-for-jira?tab=pricing",
+    "title": "Zephyr - Test Management and Automation for Jira - Pricing | Atlassian Marketplace",
+    "quote": "Query your Zephyr test data in natural language through Microsoft Copilot, VS Code, Claude, and other AI tools"
+   }
+  ],
+  "date_of_fact": "",
+  "confidence": "high"
+ },
+ {
+  "claim": "Zephyr's Atlassian Marketplace listing shows an overall rating of 4.1 out of 5 from 495 reviews.",
+  "type": "sentiment",
+  "entity": "Zephyr (SmartBear)",
+  "sources": [
+   {
+    "url": "https://marketplace.atlassian.com/apps/1213259/zephyr-test-management-and-automation-for-jira?tab=pricing",
+    "title": "Zephyr - Test Management and Automation for Jira - Pricing | Atlassian Marketplace",
+    "quote": "OVERALL RATINGS 4.1 /5 (495)"
+   }
+  ],
+  "date_of_fact": "",
+  "confidence": "high"
+ },
+ {
+  "claim": "SmartBear sells QMetry as a separate standalone test management product alongside Jira-native Zephyr.",
+  "type": "product",
+  "entity": "Zephyr (SmartBear)",
+  "sources": [
+   {
+    "url": "https://smartbear.com/product/zephyr/",
+    "title": "Enterprise Test Management for Jira | SmartBear Zephyr",
+    "quote": "Meet QMetry: advanced test management in a standalone tool"
+   }
+  ],
+  "date_of_fact": "",
+  "confidence": "high"
+ },
+ {
+  "claim": "TestRail's blog says Zephyr's navigation can be less intuitive than fully native Jira tools such as Xray.",
+  "type": "sentiment",
+  "entity": "Zephyr (SmartBear)",
+  "sources": [
+   {
+    "url": "https://www.testrail.com/blog/tricentis-competitors/",
+    "title": "8 qTest by Tricentis Competitors: A 2026 Guide for QA Buyers",
+    "quote": "The navigation can be less intuitive compared to fully native Jira tools"
+   }
+  ],
+  "date_of_fact": "2026-01-23",
+  "confidence": "low"
+ },
+ {
+  "claim": "Xray's Atlassian Marketplace listing describes it as Jira-native test management powered by AI.",
+  "type": "positioning",
+  "entity": "Xray",
+  "sources": [
+   {
+    "url": "https://marketplace.atlassian.com/apps/1211769/xray-test-management-for-jira?tab=pricing",
+    "title": "Xray - Test Management for Jira - Pricing | Atlassian Marketplace",
+    "quote": "Jira-native Test Management. Plan, track, and release with confidence across DevOps workflows, powered by AI"
+   }
+  ],
+  "date_of_fact": "",
+  "confidence": "high"
+ },
+ {
+  "claim": "Xray's Standard tier includes AI test case generation that converts requirements into structured test cases.",
+  "type": "launch",
+  "entity": "Xray",
+  "sources": [
+   {
+    "url": "https://marketplace.atlassian.com/apps/1211769/xray-test-management-for-jira?tab=pricing",
+    "title": "Xray - Test Management for Jira - Pricing | Atlassian Marketplace",
+    "quote": "Convert requirements into structured test cases."
+   }
+  ],
+  "date_of_fact": "",
+  "confidence": "high"
+ },
+ {
+  "claim": "Xray's Advanced tier upgrades storage from 100 GB to 250 GB and API calls from 60 to 100 requests per minute.",
+  "type": "pricing",
+  "entity": "Xray",
+  "sources": [
+   {
+    "url": "https://marketplace.atlassian.com/apps/1211769/xray-test-management-for-jira?tab=pricing",
+    "title": "Xray - Test Management for Jira - Pricing | Atlassian Marketplace",
+    "quote": "Upgraded storage capacity from 100 to 250 GB"
+   }
+  ],
+  "date_of_fact": "",
+  "confidence": "high"
+ },
+ {
+  "claim": "Xray's Advanced tier includes AI test script generation from validated manual tests.",
+  "type": "launch",
+  "entity": "Xray",
+  "sources": [
+   {
+    "url": "https://marketplace.atlassian.com/apps/1211769/xray-test-management-for-jira?tab=pricing",
+    "title": "Xray - Test Management for Jira - Pricing | Atlassian Marketplace",
+    "quote": "Create automation scripts directly from validated manual tests"
+   }
+  ],
+  "date_of_fact": "",
+  "confidence": "high"
+ },
+ {
+  "claim": "Xray lists a Rovo Test Plan Summarizer that gives automatic qualitative and quantitative insights from test plans.",
+  "type": "launch",
+  "entity": "Xray",
+  "sources": [
+   {
+    "url": "https://marketplace.atlassian.com/apps/1211769/xray-test-management-for-jira?tab=pricing",
+    "title": "Xray - Test Management for Jira - Pricing | Atlassian Marketplace",
+    "quote": "Gain qualitative and quantitative insights from your Test Plans automatically"
+   }
+  ],
+  "date_of_fact": "",
+  "confidence": "high"
+ },
+ {
+  "claim": "Xray's Atlassian Marketplace listing shows an overall rating of 4.3 out of 5 from 556 reviews.",
+  "type": "sentiment",
+  "entity": "Xray",
+  "sources": [
+   {
+    "url": "https://marketplace.atlassian.com/apps/1211769/xray-test-management-for-jira?tab=pricing",
+    "title": "Xray - Test Management for Jira - Pricing | Atlassian Marketplace",
+    "quote": "OVERALL RATINGS 4.3 /5 (556)"
+   }
+  ],
+  "date_of_fact": "",
+  "confidence": "high"
+ },
+ {
+  "claim": "The CTO Club review praises Xray for integrating smoothly with Jira, making it ideal for teams already using Jira.",
+  "type": "sentiment",
+  "entity": "Xray",
+  "sources": [
+   {
+    "url": "https://thectoclub.com/tools/xray-review",
+    "title": "Xray Review: Pros, Cons, Features, and Pricing",
+    "quote": "Xray integrates smoothly with Jira, making it ideal for teams already using it."
+   }
+  ],
+  "date_of_fact": "2026-10-21",
+  "confidence": "medium"
+ },
+ {
+  "claim": "The CTO Club review says some users find Xray's initial setup complex and time-consuming.",
+  "type": "sentiment",
+  "entity": "Xray",
+  "sources": [
+   {
+    "url": "https://thectoclub.com/tools/xray-review",
+    "title": "Xray Review: Pros, Cons, Features, and Pricing",
+    "quote": "Some users find the initial setup complex and time-consuming."
+   }
+  ],
+  "date_of_fact": "2026-10-21",
+  "confidence": "medium"
+ },
+ {
+  "claim": "Qase lists Jira as one of its 35+ integrations, alongside Linear, YouTrack, GitHub and GitLab.",
+  "type": "positioning",
+  "entity": "Qase",
+  "sources": [
+   {
+    "url": "https://qase.io/pricing",
+    "title": "Pricing - Test Management Plans | Qase",
+    "quote": "Jira, Linear, YouTrack, GitHub, GitLab, and 35+ more."
+   }
+  ],
+  "date_of_fact": "2026-07-21",
+  "confidence": "high"
+ },
+ {
+  "claim": "Qase's Teams plan costs $35 per user per month billed yearly, or $42 per user per month billed monthly.",
+  "type": "pricing",
+  "entity": "Qase",
+  "sources": [
+   {
+    "url": "https://qase.io/pricing",
+    "title": "Pricing - Test Management Plans | Qase",
+    "quote": "Teams costs $35 per user per month billed yearly, or $42 per user per month billed monthly."
+   }
+  ],
+  "date_of_fact": "2026-07-21",
+  "confidence": "high"
+ },
+ {
+  "claim": "Qase's Free plan went from 3 to 4 user seats in its June 2026 packaging update.",
+  "type": "pricing",
+  "entity": "Qase",
+  "sources": [
+   {
+    "url": "https://www.qase.io/blog/pricing-packaging-updates-june-2026/",
+    "title": "Qase has updated pricing and packaging | June 2026 | Qase",
+    "quote": "Free is getting a 4th user, up from 3."
+   }
+  ],
+  "date_of_fact": "2026-06",
+  "confidence": "high"
+ },
+ {
+  "claim": "Qase retired its Startup plan for new customers in its June 2026 packaging update.",
+  "type": "pricing",
+  "entity": "Qase",
+  "sources": [
+   {
+    "url": "https://www.qase.io/blog/pricing-packaging-updates-june-2026/",
+    "title": "Qase has updated pricing and packaging | June 2026 | Qase",
+    "quote": "Startup is retired for new customers."
+   }
+  ],
+  "date_of_fact": "2026-06",
+  "confidence": "high"
+ },
+ {
+  "claim": "Qase's MCP server is free on every plan, including Free.",
+  "type": "launch",
+  "entity": "Qase",
+  "sources": [
+   {
+    "url": "https://www.qase.io/blog/pricing-packaging-updates-june-2026/",
+    "title": "Qase has updated pricing and packaging | June 2026 | Qase",
+    "quote": "Qase's MCP server is free to use on every plan, Free included."
+   }
+  ],
+  "date_of_fact": "2026-06",
+  "confidence": "high"
+ },
+ {
+  "claim": "Qase's Teams plan includes AI test case generation from requirements, followed by review and refinement.",
+  "type": "launch",
+  "entity": "Qase",
+  "sources": [
+   {
+    "url": "https://qase.io/pricing",
+    "title": "Pricing - Test Management Plans | Qase",
+    "quote": "Generate test cases from requirements, then review and refine."
+   }
+  ],
+  "date_of_fact": "2026-07-21",
+  "confidence": "high"
+ },
+ {
+  "claim": "Qase charges $0.40 per AI credit beyond the monthly allowance included in its plans.",
+  "type": "pricing",
+  "entity": "Qase",
+  "sources": [
+   {
+    "url": "https://qase.io/pricing",
+    "title": "Pricing - Test Management Plans | Qase",
+    "quote": "Extra credits are charged at $0.40 per credit."
+   }
+  ],
+  "date_of_fact": "2026-07-21",
+  "confidence": "high"
+ },
+ {
+  "claim": "Qase's Enterprise offering targets large engineering organizations.",
+  "type": "icp",
+  "entity": "Qase",
+  "sources": [
+   {
+    "url": "https://qase.io/pricing",
+    "title": "Pricing - Test Management Plans | Qase",
+    "quote": "Scale quality across large engineering orgs"
+   }
+  ],
+  "date_of_fact": "2026-07-21",
+  "confidence": "high"
+ },
+ {
+  "claim": "BrowserStack lists 'Test Management for Jira' as a separate Jira-focused product alongside its standalone Test Management offering.",
+  "type": "positioning",
+  "entity": "BrowserStack Test Management",
+  "sources": [
+   {
+    "url": "https://www.browserstack.com/guide/ai-test-case-management-tools",
+    "title": "Top 10 AI Test Case Management Tools for 2026 | BrowserStack",
+    "quote": "Test Management for Jira Manage tests inside JIRA"
+   }
+  ],
+  "date_of_fact": "2026-06-17",
+  "confidence": "high"
+ },
+ {
+  "claim": "BrowserStack describes Test Management as an AI-powered, unified platform for test case creation, execution and automation.",
+  "type": "product",
+  "entity": "BrowserStack Test Management",
+  "sources": [
+   {
+    "url": "https://www.browserstack.com/guide/ai-test-case-management-tools",
+    "title": "Top 10 AI Test Case Management Tools for 2026 | BrowserStack",
+    "quote": "an AI-powered, unified platform designed to accelerate test case creation, execution, and automation"
+   }
+  ],
+  "date_of_fact": "2026-06-17",
+  "confidence": "medium"
+ },
+ {
+  "claim": "BrowserStack's AI agents include a Test Case Generator Agent that converts requirements into test cases.",
+  "type": "launch",
+  "entity": "BrowserStack Test Management",
+  "sources": [
+   {
+    "url": "https://www.browserstack.com/guide/ai-test-case-management-tools",
+    "title": "Top 10 AI Test Case Management Tools for 2026 | BrowserStack",
+    "quote": "Convert any requirement to test cases"
+   }
+  ],
+  "date_of_fact": "2026-06-17",
+  "confidence": "high"
+ },
+ {
+  "claim": "BrowserStack's guide lists Test Management Team plans from $99 per month and Team Pro at $199 per month.",
+  "type": "pricing",
+  "entity": "BrowserStack Test Management",
+  "sources": [
+   {
+    "url": "https://www.browserstack.com/guide/ai-test-case-management-tools",
+    "title": "Top 10 AI Test Case Management Tools for 2026 | BrowserStack",
+    "quote": "Team: Starts at $99/month"
+   }
+  ],
+  "date_of_fact": "2026-06-17",
+  "confidence": "medium"
+ },
+ {
+  "claim": "BrowserStack's guide cites a G2 rating of 4.4 from 3,329 reviews for BrowserStack.",
+  "type": "sentiment",
+  "entity": "BrowserStack Test Management",
+  "sources": [
+   {
+    "url": "https://www.browserstack.com/guide/ai-test-case-management-tools",
+    "title": "Top 10 AI Test Case Management Tools for 2026 | BrowserStack",
+    "quote": "4.4 (3329 reviews)"
+   }
+  ],
+  "date_of_fact": "2026-06-17",
+  "confidence": "medium"
+ },
+ {
+  "claim": "BrowserStack's guide says the best value for Test Management is for teams already using BrowserStack's broader testing ecosystem.",
+  "type": "sentiment",
+  "entity": "BrowserStack Test Management",
+  "sources": [
+   {
+    "url": "https://www.browserstack.com/guide/ai-test-case-management-tools",
+    "title": "Top 10 AI Test Case Management Tools for 2026 | BrowserStack",
+    "quote": "Best value is for teams already using BrowserStack\u2019s broader testing ecosystem."
+   }
+  ],
+  "date_of_fact": "2026-06-17",
+  "confidence": "medium"
+ },
+ {
+  "claim": "BrowserStack's guide says Test Management is built for teams of all sizes.",
+  "type": "icp",
+  "entity": "BrowserStack Test Management",
+  "sources": [
+   {
+    "url": "https://www.browserstack.com/guide/ai-test-case-management-tools",
+    "title": "Top 10 AI Test Case Management Tools for 2026 | BrowserStack",
+    "quote": "Built for teams of all sizes, it ensures secure data handling"
+   }
+  ],
+  "date_of_fact": "2026-06-17",
+  "confidence": "medium"
+ }
+]
