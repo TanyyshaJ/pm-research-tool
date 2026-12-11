@@ -30,7 +30,11 @@ async def search(query: str, *, max_results: int = 8, hard: bool = False) -> lis
         hits = await _searxng(query, max_results)
         if hits:
             return hits
-    return await _ddg(query, max_results)
+    hits = [h for h in await _ddg(query, max_results) if h.url.startswith("http")]
+    if not hits and os.environ.get("TAVILY_API_KEY"):
+        # DuckDuckGo often shows cloud servers a captcha; fall back to Tavily's free credits.
+        hits = await _tavily(query, max_results)
+    return hits
 
 
 async def _searxng(query: str, n: int) -> list[Hit]:
@@ -56,7 +60,7 @@ async def _ddg(query: str, n: int) -> list[Hit]:
 
     def run() -> list[dict]:
         try:
-            return list(DDGS().text(query, max_results=n, backend="duckduckgo"))
+            return list(DDGS().text(query, max_results=n, backend="auto"))
         except Exception:  # rate limits surface as generic exceptions
             return []
 
