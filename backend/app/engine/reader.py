@@ -48,9 +48,9 @@ def extract(url: str, html: str) -> Page | None:
     except ImportError:
         pass
     if not text:
-        from selectolax.parser import HTMLParser
+        from selectolax.lexbor import LexborHTMLParser
 
-        tree = HTMLParser(html)
+        tree = LexborHTMLParser(html)
         for tag in tree.css("script, style, nav, footer, header, noscript"):
             tag.decompose()
         node = tree.css_first("title")
