@@ -56,7 +56,7 @@ async def _ddg(query: str, n: int) -> list[Hit]:
 
     def run() -> list[dict]:
         try:
-            return list(DDGS().text(query, max_results=n))
+            return list(DDGS().text(query, max_results=n, backend="duckduckgo"))
         except Exception:  # rate limits surface as generic exceptions
             return []
 

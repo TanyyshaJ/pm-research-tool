@@ -63,7 +63,7 @@ def default_providers() -> list[Provider]:
             name="gemini",
             base_url="https://generativelanguage.googleapis.com/v1beta/openai",
             key_env="GEMINI_API_KEY",
-            models={"strong": "gemini-3.8-flash", "fast": "gemini-2.5-flash-lite"},
+            models={"strong": "gemini-3.8-flash", "fast": "gemini-flash-lite-latest"},
             # Google shows free limits only in the AI Studio console; conservative defaults.
             limits=_limits("GEMINI", rpm=10, tpm=250_000, rpd=250, tpd=2_000_000),
             fallback=True,
@@ -73,7 +73,8 @@ def default_providers() -> list[Provider]:
             name="openrouter",
             base_url="https://openrouter.ai/api/v1",
             key_env="OPENROUTER_API_KEY",
-            models={"strong": "openai/gpt-oss-120b:free", "fast": "openai/gpt-oss-20b:free"},
+            # gpt-oss left the :free list in Dec 2026; check openrouter.ai/models?q=:free
+            models={"strong": "nvidia/nemotron-3-ultra-550b-a55b:free", "fast": "google/gemma-4-31b-it:free"},
             limits=_limits("OPENROUTER", rpm=20, tpm=100_000, rpd=50, tpd=2_000_000),
         ),
         Provider(
