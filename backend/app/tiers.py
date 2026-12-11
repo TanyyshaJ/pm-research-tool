@@ -1,6 +1,6 @@
 """Models by role, prices, and depth tiers with hard budgets.
 
-Budgets come from the phase 0 measurements in docs/phase0/README.md. Re-tune them from
+Budgets come from the phase 0 hand-run estimates (about 2K tokens per finding). Re-tune them from
 real ``usage_entries`` once phase 1 runs exist.
 """
 

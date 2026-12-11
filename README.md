@@ -2,7 +2,7 @@
 
 Type an industry, pick a focus from a few chips, and get an evidence-backed market and competitor report, with every claim linked to its source. Built as a multi-tenant web app for product managers.
 
-Architecture and design decisions: [architecture doc](https://claude.ai/artifact/Dt9gKcG3Fut3pzVe7a38zS). Phase 0 measurements and token budgets: [docs/phase0](docs/phase0/README.md).
+Architecture and design decisions: [architecture doc](https://claude.ai/artifact/Dt9gKcG3Fut3pzVe7a38zS).
 
 ## What's in the MVP (phase 1)
 
@@ -66,7 +66,6 @@ backend/app/
 backend/db/rls.sql   row-level security policies
 backend/scripts/phase0_measure.py   live cost measurement on the two test industries
 web/             Next.js app: home, intake, live run, report
-docs/phase0/     hand-run research notes and budget derivation
 ```
 
 ## Differences from the architecture doc, on purpose
