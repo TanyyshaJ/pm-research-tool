@@ -16,6 +16,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+# Free research engine (v2): DuckDuckGo search and page-text extraction.
+free = ["ddgs>=9", "trafilatura>=2"]
 
 [build-system]
 requires = ["setuptools>=68"]
