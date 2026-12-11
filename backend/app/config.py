@@ -48,8 +48,8 @@ class Settings:
     cors_origins: list[str] = field(
         default_factory=lambda: (_env("CORS_ORIGINS", "http://localhost:3000") or "").split(",")
     )
-    # "anthropic" calls the real API (needs ANTHROPIC_API_KEY or an `ant auth login` profile).
-    # "fake" returns canned agent output so the whole app can be exercised for free.
+    # "free" runs live research on free tiers (needs at least GROQ_API_KEY; see README).
+    # "fake" returns labelled demo output so the whole app can be exercised with no keys.
     llm_backend: str = field(default_factory=lambda: _env("LLM_BACKEND", "fake"))
     # Run the worker loop inside the API process (handy for local dev).
     inline_worker: bool = field(
@@ -63,13 +63,8 @@ class Settings:
     sample_reports: bool = field(
         default_factory=lambda: _env("SAMPLE_REPORTS", "1" if _env("LLM_BACKEND", "fake") == "fake" else "0") == "1"
     )
-    # Default monthly allowance for a new workspace, in US dollars of model + search spend.
-    default_monthly_budget_usd: float = field(
-        default_factory=lambda: float(_env("DEFAULT_MONTHLY_BUDGET_USD", "25"))
-    )
-    max_parallel_subagents: int = field(
-        default_factory=lambda: int(_env("MAX_PARALLEL_SUBAGENTS", "8"))
-    )
+    # Runs are free, but they share free-tier quotas: cap runs per workspace per day.
+    daily_run_limit: int = field(default_factory=lambda: int(_env("DAILY_RUN_LIMIT", "5")))
 
 
 settings = Settings()

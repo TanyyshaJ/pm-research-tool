@@ -28,10 +28,26 @@ engine = _make_engine(settings.database_url)
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
 
+# Columns added after the first deploy. create_all() makes new tables but never alters
+# existing ones, so add these if a database predates them.
+ADDED_COLUMNS = {
+    "runs": {"token_budget": "INTEGER DEFAULT 0", "tokens_used": "INTEGER DEFAULT 0"},
+}
+
+
 def init_db() -> None:
+    from sqlalchemy import inspect, text
+
     from app import models  # noqa: F401  (register tables)
 
     Base.metadata.create_all(engine)
+    insp = inspect(engine)
+    with engine.begin() as conn:
+        for table, cols in ADDED_COLUMNS.items():
+            have = {c["name"] for c in insp.get_columns(table)}
+            for name, ddl in cols.items():
+                if name not in have:
+                    conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))
 
 
 def get_session() -> Iterator[Session]:

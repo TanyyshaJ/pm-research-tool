@@ -2,10 +2,10 @@
 
 export type Usage = {
   plan: string;
-  monthly_budget_usd: number;
-  spent_usd: number;
-  reserved_usd: number;
-  available_usd: number;
+  runs_today: number;
+  daily_run_limit: number;
+  runs_left_today: number;
+  tokens_this_month: number;
 };
 
 export type Me = {
@@ -44,9 +44,9 @@ export type Brief = {
 export type Plan = {
   modules: string[];
   added: string[];
-  tasks: { id: string; module: string; kind: string; label: string; est_usd: number }[];
-  estimate_usd: number;
-  budget_usd: number;
+  tasks: { id: string; module: string; kind: string; label: string }[];
+  estimate_tokens: number;
+  token_budget: number;
   minutes: string;
   checkpoint: boolean;
 };
@@ -63,9 +63,8 @@ export type Run = {
   progress: Record<string, { status: string; findings: number; last?: string }>;
   competitor_candidates: Candidate[] | null;
   approved_competitors: string[] | null;
-  estimate_usd: number;
-  budget_usd: number;
-  spent_usd: number;
+  token_budget: number;
+  tokens_used: number;
   budget_stopped: boolean;
   error: string | null;
   created_at: string;
@@ -83,18 +82,17 @@ export type Finding = {
   sources: { url: string; title?: string; quote?: string; fetched_at?: string }[];
   date_of_fact: string;
   confidence: "high" | "medium" | "low";
+  fallback_model?: boolean;
 };
 
+// Columns vary: free-engine runs have star_product / valuation / hq / pricing / positioning;
+// older sample reports have icp / gtm / strengths / weaknesses.
 export type MatrixRow = {
   competitor: string;
   kind: string;
-  positioning: string;
-  icp: string;
-  pricing: string;
-  gtm: string;
-  strengths: string;
-  weaknesses: string;
   citations: string[];
+  fallback_model?: boolean;
+  [column: string]: string | string[] | boolean | undefined;
 };
 
 export type ReportOut = {
@@ -156,4 +154,4 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
   return res.json() as Promise<T>;
 }
 
-export const usd = (n: number) => `$${n.toFixed(n < 1 ? 2 : 2)}`;
+export const tokens = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}K` : `${n}`);

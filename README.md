@@ -4,46 +4,37 @@ Type an industry, pick a focus from a few chips, and get an evidence-backed mark
 
 Architecture and design decisions: [architecture doc](https://claude.ai/artifact/Dt9gKcG3Fut3pzVe7a38zS).
 
-## What's in the MVP (phase 1)
+## What's in phase 1 (free engine)
+
+Everything runs on free tiers. No run costs money.
 
 - **Intake**: one search box, then option chips from a quick live scan of the industry (Industry Scout, cached across users for 14 days).
-- **Plan preview**: modules, depth, estimated cost and a hard cost ceiling, shown before anything is spent.
-- **Modules**: Market Research (parallel research angles) and Competitor Analysis (discovery, your review of the list, then one profile sub-agent per competitor).
-- **Report**: executive summary, module reports with hoverable citations and confidence labels, competitor matrix (CSV export), full evidence table.
-- **Multi-tenant**: sign-up, one workspace per account, workspace isolation on every query (plus Postgres RLS policies), monthly allowance per workspace, per-call usage metering, runs refused before they start if they could overspend.
+- **Plan preview**: modules, depth, estimated tokens and a hard token budget, shown before the run starts.
+- **Modules**: Market Research (parallel searches, passages picked by BM25, quotes checked against the page) and Competitor Analysis (discovery, your review of the list, then one profile per competitor, run in parallel).
+- **Report**: executive summary, module reports with hoverable citations and confidence labels, competitor matrix built in code from cited findings (CSV export), full evidence table.
+- **Caution labels**: open-weight models (gpt-oss, Qwen on Groq; OpenRouter free models) come first. Gemini Flash is only a fallback, and every finding or section it wrote is marked with a caution label.
+- **Multi-tenant**: sign-up, one workspace per account, workspace isolation on every query (plus Postgres RLS policies), a daily run limit per workspace (`DAILY_RUN_LIMIT`, default 5), per-call token metering.
 
 ## How a run works
 
 ```
-brief ──► Research Lead (plan, budget)
-            ├─ Market Research: N angle sub-agents (Sonnet 5.5) ─┐
-            └─ Competitor discovery (Sonnet 5.5) ── your review ─┴─► profile sub-agents (Sonnet 5.5)
-                                                                         │
-   every page read goes through the Source Librarian (Haiku 5.5)         ▼
-   findings (claim, source, quote, date, confidence) ──────────► Synthesizer (Opus 5.5) ──► report
+brief ──► planner (tasks, token budget)
+            ├─ Market Research: search ─► read ─► BM25 passages ─► extract findings ─┐
+            └─ Competitor discovery ── your review ──► profile per competitor ───────┴─► matrix + report writer
+   every finding = claim + source URL + quote that must appear on the page
 ```
 
-Cost control: cheapest model per job, research models never read raw pages, the shared brief is prompt-cached, each tier has a hard ceiling (research stops at 90%, synthesis uses the rest), and public competitor profiles are reused from the shared cache.
+`app/engine/`: `providers.py` (free tiers and limits per model), `limiter.py` + `router.py` (keeps every call inside free limits, falls back on 429, enforces the token budget), `search.py` (DuckDuckGo, Tavily free key as fallback), `reader.py`, `ranker.py`, `evidence.py` (findings whose quote isn't on the page are dropped), `modules.py` (scout, market, discovery, profiles, matrix, report), `demo.py` (offline demo engine), `planner.py`.
 
-| Depth | Scope | Estimate | Hard ceiling |
+| Depth | Scope | Estimate | Hard budget |
 |---|---|---|---|
-| Quick | 2 angles, 5 competitors | ~$1.10 | $2.00 |
-| Standard | 4 angles, 12 competitors | ~$2.75 | $4.50 |
-| Deep | 6 angles, 25 competitors | ~$7.50 | $12.00 |
+| Quick | 6 searches, up to 15 competitors | ~40K tokens | 80K |
+| Standard | 8 searches, up to 30 competitors | ~80K tokens | 160K |
+| Deep | 10 searches, up to 50 competitors | ~150K tokens | 300K |
 
-## Free engine (v2, in progress)
+Research stops at 90% of the budget; the report writer uses the rest.
 
-v2 runs on free tiers only: open-weight models (gpt-oss, Qwen) on Groq, OpenRouter and Cloudflare, Gemini Flash as a closed-weight fallback whose findings carry a caution label, DuckDuckGo or self-hosted SearXNG for search, and our own page reader. Plan: [v2 plan](https://claude.ai/artifact/5yZQYRQhYAAsK4qbqi2qHM).
-
-```bash
-cd backend && pip install -e ".[free]"
-export GROQ_API_KEY=...        # free at console.groq.com (any one key is enough)
-export GEMINI_API_KEY=...      # optional fallback, free at aistudio.google.com
-export OPENROUTER_API_KEY=...  # optional overflow, free at openrouter.ai
-python -m scripts.phase0_free  # Voice AI + test management, prints tokens, time and 429s
-```
-
-`app/engine/`: `providers.py` (free tiers and limits), `limiter.py` + `router.py` (keeps every call inside free limits, falls back on 429), `search.py`, `reader.py`, `ranker.py` (passage picking so models never read whole pages), `evidence.py` (findings whose quote isn't on the page are dropped), `agents.py` (Market and Competitors, run in parallel).
+Keys (all free, set as environment variables, never commit them): `GROQ_API_KEY` (console.groq.com), optional `GEMINI_API_KEY` (aistudio.google.com), `OPENROUTER_API_KEY` (openrouter.ai), `TAVILY_API_KEY` (tavily.com, 1,000 searches a month). Then set `LLM_BACKEND=free`. `python -m scripts.phase0_free` runs both test industries directly and prints tokens, time and 429s.
 
 ## Run it locally
 
@@ -60,7 +51,7 @@ cd web && npm install && npm run dev
 # open http://localhost:3000
 ```
 
-With `LLM_BACKEND=fake` (the default) the whole product works end to end with clearly labelled demo data and costs nothing. For live research set `LLM_BACKEND=anthropic` and `ANTHROPIC_API_KEY` (each run then costs real money within its ceiling).
+With `LLM_BACKEND=fake` (the default) the whole product works end to end with clearly labelled demo data and needs no keys. For live research set `LLM_BACKEND=free` and the free keys above.
 
 Postgres: `docker compose up -d db`, set `DATABASE_URL=postgresql+psycopg://pmr:pmr@localhost:5432/pmr`, start the API once to create tables, then `psql "$DATABASE_URL" -f backend/db/rls.sql`. In production run the worker separately with `INLINE_WORKER=0` on the API and `python -m app.worker` as its own process.
 
@@ -74,28 +65,28 @@ The findings and report text live in `docs/reports/src/`; run `python docs/repor
 
 ## Host it on Vercel (free)
 
-The app runs as two Vercel projects from this repo plus a free Neon Postgres database. With the default demo model nothing calls the Anthropic API, so hosting costs nothing on Vercel's Hobby plan (meant for personal, non-commercial use) and Neon's free plan.
+The app runs as two Vercel projects from this repo plus a free Neon Postgres database. With the default demo model no model API is called, so hosting costs nothing on Vercel's Hobby plan (meant for personal, non-commercial use) and Neon's free plan.
 
 1. **API.** At https://vercel.com/new, import this repo. Set **Root Directory** to `backend` and deploy.
 2. **Database.** In that project, open **Storage**, create a **Neon** Postgres database (free plan), and connect it to the project. This sets `DATABASE_URL`. Then **Redeploy** from the Deployments tab. Open `https://<api-project>.vercel.app/api/health` to check it answers `{"ok": true, ...}`.
 3. **Web app.** Import the same repo again as a second project. Set **Root Directory** to `web`, add the environment variable `API_URL` = the API project's URL (for example `https://pm-research-api.vercel.app`), and deploy.
 4. Open the web project's URL and sign up. Both sample reports are in your workspace, and new runs use the demo model.
 
-Optional settings on the API project: `JWT_SECRET` (a long random string; without it one is derived from the database URL), and, for live research later, `LLM_BACKEND=anthropic` with `ANTHROPIC_API_KEY`. On Vercel a run executes inside the request that starts it (`RUN_IN_REQUEST`, on by default there), which suits the demo model; live runs need a longer-running worker (see Postgres notes above).
+Optional settings on the API project: `JWT_SECRET` (a long random string; without it one is derived from the database URL), and, for live research, `LLM_BACKEND=free` with the free keys above. On Vercel a run executes inside the request that starts it (`RUN_IN_REQUEST`, on by default there), which suits the demo model; live runs need a longer-running worker (see Postgres notes above).
 
 ## Layout
 
 ```
 backend/app/
-  agents/        scout, planner, sub-agent loop, librarian, modules, synthesizer, prompts, metering
+  engine/        free model router, search, reader, ranker, evidence checks, modules, planner, demo engine
   api/           auth and research endpoints
   pipeline.py    run lifecycle (research -> checkpoint -> profiles -> synthesis)
   worker.py      database-backed job queue
-  usage.py       allowance and metering
+  usage.py       daily run limit and token metering
   cache.py       shared industry cache (public data only)
-  tiers.py       models by role, prices, depth budgets
+  tiers.py       depth tiers and token budgets
 backend/db/rls.sql   row-level security policies
-backend/scripts/phase0_measure.py   live cost measurement on the two test industries
+backend/scripts/phase0_free.py   live run of the two test industries on the free engine
 web/             Next.js app: home, intake, live run, report
 ```
 

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api, getToken, usd, type Run } from "@/lib/api";
+import { api, getToken, tokens, type Run } from "@/lib/api";
 
 const TEMPLATES = [
   { label: "Entering a new market", angle: "evaluating_entry", modules: "market_research,competitors" },
@@ -85,7 +85,7 @@ export default function Home() {
           <div className="table-wrap">
             <table>
               <thead>
-                <tr><th>Industry</th><th>Depth</th><th>Status</th><th>Cost</th><th>Started</th></tr>
+                <tr><th>Industry</th><th>Depth</th><th>Status</th><th>Tokens</th><th>Started</th></tr>
               </thead>
               <tbody>
                 {runs.map((r) => (
@@ -96,7 +96,7 @@ export default function Home() {
                     </td>
                     <td>{r.depth}</td>
                     <td>{STATUS[r.status] ?? r.status}</td>
-                    <td>{usd(r.spent_usd)}</td>
+                    <td>{tokens(r.tokens_used ?? 0)}</td>
                     <td className="muted">{new Date(r.created_at).toLocaleString()}</td>
                   </tr>
                 ))}

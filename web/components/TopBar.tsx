@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api, getToken, setToken, usd, type Me } from "@/lib/api";
+import { api, getToken, setToken, type Me } from "@/lib/api";
 
 export default function TopBar() {
   const path = usePathname();
@@ -20,8 +20,8 @@ export default function TopBar() {
       {me ? (
         <div className="row small">
           {!me.live_model && <span className="badge warn" title="LLM_BACKEND=fake on the server">Demo model</span>}
-          <span className="muted" title="Spent this month / monthly allowance">
-            {usd(me.usage.spent_usd)} of {usd(me.usage.monthly_budget_usd)} used
+          <span className="muted" title="Runs are free; the daily limit shares free model quotas fairly">
+            {me.usage.runs_left_today} of {me.usage.daily_run_limit} free runs left today
           </span>
           <span className="muted">{me.workspace.name}</span>
           <button

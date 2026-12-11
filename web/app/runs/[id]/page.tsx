@@ -2,7 +2,7 @@
 
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import Report from "@/components/Report";
-import { api, usd, type ReportOut, type Run, type RunEvent } from "@/lib/api";
+import { api, tokens, type ReportOut, type Run, type RunEvent } from "@/lib/api";
 
 const MODULE_LABEL: Record<string, string> = {
   market_research: "Market research",
@@ -116,7 +116,7 @@ export default function RunPage({ params }: { params: Promise<{ id: string }> })
   if (error && !run) return <p className="error">{error}</p>;
   if (!run) return <p className="muted">Loading...</p>;
 
-  const pct = Math.min(100, (run.spent_usd / Math.max(run.budget_usd, 0.01)) * 100);
+  const pct = Math.min(100, ((run.tokens_used ?? 0) / Math.max(run.token_budget || 1, 1)) * 100);
   const active = !FINISHED.has(run.status) && run.status !== "awaiting_approval";
 
   return (
@@ -155,8 +155,8 @@ export default function RunPage({ params }: { params: Promise<{ id: string }> })
           </div>
           <div>
             <div className="row small" style={{ justifyContent: "space-between" }}>
-              <span>{usd(run.spent_usd)} spent</span>
-              <span className="muted">hard limit {usd(run.budget_usd)}</span>
+              <span>{tokens(run.tokens_used ?? 0)} free-tier tokens used</span>
+              <span className="muted">limit {tokens(run.token_budget || 0)}</span>
             </div>
             <div className="meter"><span style={{ width: `${pct}%` }} /></div>
           </div>
@@ -171,8 +171,8 @@ export default function RunPage({ params }: { params: Promise<{ id: string }> })
       {report && (
         <>
           <p className="muted small">
-            {report.findings.length} findings · {usd(run.spent_usd)} spent of {usd(run.budget_usd)} limit
-            {run.budget_stopped && " · research stopped early at the budget limit"}
+            {report.findings.length} findings · {tokens(run.tokens_used ?? 0)} free-tier tokens · cost $0
+            {run.budget_stopped && " · research stopped early at the token limit"}
           </p>
           <Report data={report} />
         </>

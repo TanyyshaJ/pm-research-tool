@@ -4,18 +4,20 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.agents.llm import BudgetExhausted, Meter, get_llm
-from app.agents.planner import build_plan
-from app.agents.scout import scout
+from app.cache import cache_get, cache_put, normalize
 from app.config import settings
+from app.engine.planner import build_plan
+from app.engine.router import BudgetExhausted, NoProviders, QuotaExhausted
+from app.engine.scout_options import to_options
+from app.engine.service import make_engine
 from app.db import get_session
 from app.models import Finding, Report, Run, RunEvent, Workspace, utcnow
 from app.schemas import ApproveIn, PlanIn, ScoutIn
 from app.security import Principal, current_principal
-from app.usage import can_afford, usage_summary
+from app.usage import can_start_run, usage_summary
 
 router = APIRouter(prefix="/api", tags=["research"])
-SCOUT_BUDGET_USD = 0.25
+SCOUT_TTL_DAYS = 14
 
 
 def _workspace(session: Session, p: Principal) -> Workspace:
@@ -40,9 +42,8 @@ def _run_out(run: Run) -> dict:
         "progress": run.progress or {},
         "competitor_candidates": run.competitor_candidates,
         "approved_competitors": run.approved_competitors,
-        "estimate_usd": run.estimate_usd,
-        "budget_usd": run.budget_usd,
-        "spent_usd": round(run.spent_usd, 4),
+        "token_budget": run.token_budget,
+        "tokens_used": run.tokens_used,
         "budget_stopped": run.budget_stopped,
         "error": run.error,
         "created_at": run.created_at.isoformat() if run.created_at else None,
@@ -63,23 +64,29 @@ def _maybe_run_now(session: Session, run: Run) -> Run:
 @router.post("/intake/scout")
 async def intake_scout(body: ScoutIn, p: Principal = Depends(current_principal),
                        session: Session = Depends(get_session)) -> dict:
-    workspace = _workspace(session, p)
-    ok, usage = can_afford(session, workspace, SCOUT_BUDGET_USD)
-    if not ok:
-        raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, {"message": "Monthly allowance used up", "usage": usage})
-    meter = Meter(workspace_id=workspace.id, run_id=None, budget_usd=SCOUT_BUDGET_USD, llm=get_llm())
+    industry = body.industry.strip()
+    key = f"scout:{normalize(industry)}"
+    cached = cache_get(key)
+    if cached is not None:
+        return {"options": to_options(cached), "from_cache": True}
+    engine = make_engine(token_budget=10_000)
     try:
-        options, cached = await scout(meter, body.industry.strip())
-    except BudgetExhausted:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Industry scan ran out of budget, try again")
-    return {"options": options, "from_cache": cached, "spent_usd": round(meter.spent_usd, 4)}
+        scan = await engine.scout(industry)
+    except (QuotaExhausted, BudgetExhausted):
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "The free models are busy right now, try again in a minute")
+    except NoProviders as e:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(e))
+    finally:
+        await engine.aclose()
+    cache_put(key, "scout", scan, SCOUT_TTL_DAYS)
+    return {"options": to_options(scan), "from_cache": False}
 
 
 @router.post("/plan")
 def preview_plan(body: PlanIn, p: Principal = Depends(current_principal),
                  session: Session = Depends(get_session)) -> dict:
     plan = build_plan(body.brief, body.checkpoint)
-    ok, usage = can_afford(session, _workspace(session, p), plan.budget_usd)
+    ok, usage = can_start_run(session, _workspace(session, p))
     return {"plan": plan.model_dump(), "usage": usage, "affordable": ok}
 
 
@@ -88,11 +95,11 @@ def create_run(body: PlanIn, p: Principal = Depends(current_principal),
                session: Session = Depends(get_session)) -> dict:
     plan = build_plan(body.brief, body.checkpoint)
     workspace = _workspace(session, p)
-    ok, usage = can_afford(session, workspace, plan.budget_usd)
+    ok, usage = can_start_run(session, workspace)
     if not ok:
         raise HTTPException(
-            status.HTTP_402_PAYMENT_REQUIRED,
-            {"message": "This run could exceed your remaining monthly allowance. Try a lighter depth.", "usage": usage},
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            {"message": f"You've used today's {usage['daily_run_limit']} free runs. More tomorrow.", "usage": usage},
         )
     run = Run(
         workspace_id=workspace.id,
@@ -101,8 +108,7 @@ def create_run(body: PlanIn, p: Principal = Depends(current_principal),
         brief=body.brief.model_dump(),
         plan=plan.model_dump(),
         checkpoint=plan.checkpoint,
-        estimate_usd=plan.estimate_usd,
-        budget_usd=plan.budget_usd,
+        token_budget=plan.token_budget,
         progress={m: {"status": "queued", "findings": 0} for m in plan.modules} | {"summary": {"status": "queued", "findings": 0}},
     )
     session.add(run)
@@ -173,7 +179,8 @@ def run_report(run_id: str, p: Principal = Depends(current_principal), session: 
         "reports": [{"module": r.module, "title": r.title, "markdown": r.markdown, "data": r.data} for r in reports],
         "findings": [
             {"id": f.id, "module": f.module, "claim": f.claim, "type": f.type, "entity": f.entity,
-             "sources": f.sources, "date_of_fact": f.date_of_fact, "confidence": f.confidence}
+             "sources": f.sources, "date_of_fact": f.date_of_fact, "confidence": f.confidence,
+             "fallback_model": any(src.get("fallback_model") for src in (f.sources or []))}
             for f in findings
         ],
     }

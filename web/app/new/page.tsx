@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
-import { api, usd, type Brief, type Options, type Plan, type Run, type Usage } from "@/lib/api";
+import { api, type Brief, type Options, type Plan, type Run, type Usage } from "@/lib/api";
 
 const MODULES: { id: Brief["modules"][number]; label: string; hint: string }[] = [
   { id: "market_research", label: "Market research", hint: "Landscape, trends, funding, buyers" },
@@ -106,10 +106,6 @@ function Intake() {
   }
 
   const set = (patch: Partial<Brief>) => setBrief((b) => ({ ...b, ...patch }));
-  const counts = plan?.plan.tasks.reduce<Record<string, number>>((acc, t) => {
-    acc[t.kind] = (acc[t.kind] ?? 0) + 1;
-    return acc;
-  }, {});
 
   return (
     <main className="stack">
@@ -220,20 +216,19 @@ function Intake() {
         <div className="card stack">
           <h2>The plan</h2>
           <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>
-            {counts?.research_angle && <li>{counts.research_angle} market research angles in parallel</li>}
-            {counts?.competitor_discovery && <li>Find competitors, then profile up to {counts.competitor_profile}</li>}
+            {plan.plan.tasks.filter((t) => t.kind !== "synthesis").map((t) => <li key={t.id}>{t.label}</li>)}
             {plan.plan.checkpoint && <li>Pause for your review of the competitor list</li>}
             <li>Write the reports and a one-page summary, every claim linked to its source</li>
           </ul>
           <div className="row small">
             <span>About {plan.plan.minutes} minutes</span>
             <span className="muted">·</span>
-            <span>Estimated {usd(plan.plan.estimate_usd)}, never more than {usd(plan.plan.budget_usd)}</span>
+            <span>Free: runs on open models with free quotas</span>
             <span className="muted">·</span>
-            <span className="muted">{usd(plan.usage.available_usd)} left this month</span>
+            <span className="muted">{plan.usage.runs_left_today} of {plan.usage.daily_run_limit} runs left today</span>
           </div>
           {!plan.affordable && (
-            <p className="error small">This could exceed what's left of your monthly allowance. Try Quick depth or fewer modules.</p>
+            <p className="error small">You've used today's free runs. Come back tomorrow, or open one of your earlier reports.</p>
           )}
           {error && <p className="error small">{error}</p>}
           <div className="row">

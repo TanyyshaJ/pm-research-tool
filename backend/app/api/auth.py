@@ -25,7 +25,6 @@ def signup(body: SignupIn, session: Session = Depends(get_session)) -> TokenOut:
     user = User(email=email, name=body.name.strip(), password_hash=hash_password(body.password))
     workspace = Workspace(
         name=body.workspace_name.strip() or f"{body.name.strip() or email.split('@')[0]}'s workspace",
-        monthly_budget_usd=settings.default_monthly_budget_usd,
     )
     session.add_all([user, workspace])
     session.flush()
@@ -58,5 +57,5 @@ def me(p: Principal = Depends(current_principal), session: Session = Depends(get
         "user": {"id": p.user.id, "email": p.user.email, "name": p.user.name},
         "workspace": {"id": workspace.id, "name": workspace.name, "plan": workspace.plan, "role": p.role},
         "usage": usage_summary(session, workspace),
-        "live_model": settings.llm_backend == "anthropic",
+        "live_model": settings.llm_backend == "free",
     }

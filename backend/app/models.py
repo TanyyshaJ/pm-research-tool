@@ -68,6 +68,10 @@ class Run(Base):
     budget_usd: Mapped[float] = mapped_column(Float, default=0.0)
     spent_usd: Mapped[float] = mapped_column(Float, default=0.0)
     budget_stopped: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Free engine (v2): runs cost nothing, so budgets are free-tier tokens. Older dollar
+    # columns above stay for existing rows and read 0 for new runs.
+    token_budget: Mapped[int] = mapped_column(Integer, default=0)
+    tokens_used: Mapped[int] = mapped_column(Integer, default=0)
     progress: Mapped[dict] = mapped_column(JSON, default=dict)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
     locked_by: Mapped[str | None] = mapped_column(String(64), nullable=True)

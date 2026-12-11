@@ -12,12 +12,11 @@ from typing import Any
 
 from sqlalchemy import select
 
-from app.agents import modules
-from app.agents.librarian import Librarian
-from app.agents.llm import BudgetExhausted, Meter, get_llm
-from app.agents.synthesizer import synthesize
+from app.cache import cache_get, cache_put, normalize
 from app.db import session_scope
-from app.models import Finding, Report, Run, RunEvent, utcnow
+from app.engine.router import BudgetExhausted, Completion, QuotaExhausted
+from app.engine.service import make_engine
+from app.models import Finding, Report, Run, RunEvent, UsageEntry, utcnow
 from app.schemas import Brief, FindingIn
 from app.tiers import TIERS
 
@@ -29,15 +28,28 @@ class RunContext:
         self.run_id = run.id
         self.workspace_id = run.workspace_id
         self.brief = Brief.model_validate(run.brief)
-        self.meter = Meter(
-            workspace_id=run.workspace_id,
-            run_id=run.id,
-            budget_usd=run.budget_usd,
-            llm=get_llm(),
-            spent_usd=run.spent_usd,
+        self.tier = TIERS[self.brief.depth]
+        self.base_tokens = run.tokens_used or 0  # a resumed run keeps what it already used
+        budget = run.token_budget or self.tier.token_budget
+        self.engine = make_engine(
+            token_budget=max(budget - self.base_tokens, 1_000),
+            should_stop=self.cancelled,
+            on_usage=self.record_usage,
         )
-        self.librarian = Librarian(self.meter)
         self._lock = asyncio.Lock()
+
+    @property
+    def tokens_used(self) -> int:
+        return self.base_tokens + self.engine.tokens_used
+
+    def record_usage(self, agent: str, lane: str, c: Completion) -> None:
+        """One usage row per model call; runs are free, so cost is always 0."""
+        with session_scope() as s:
+            s.add(UsageEntry(workspace_id=self.workspace_id, run_id=self.run_id, agent=agent[:120], model=lane[:60],
+                             input_tokens=c.input_tokens, output_tokens=c.output_tokens, cost_usd=0.0))
+            run = s.get(Run, self.run_id)
+            if run is not None:
+                run.tokens_used = self.tokens_used
 
     def event(self, kind: str, message: str, **data: Any) -> None:
         with session_scope() as s:
@@ -92,39 +104,71 @@ class RunContext:
                         claim=f.claim,
                         type=f.type,
                         entity=f.entity,
-                        sources=[src.model_dump() for src in f.sources],
+                        sources=[src.model_dump() | ({"fallback_model": True} if f.fallback_model else {}) for src in f.sources],
                         date_of_fact=f.date_of_fact,
                         confidence=f.confidence,
-                        agent=agent,
+                        agent=agent + (" [fallback model]" if f.fallback_model else ""),
                     )
                 )
 
 
 async def _research_stage(ctx: RunContext) -> list[dict[str, Any]] | None:
     """Market research and competitor discovery in parallel. Returns candidates (or None)."""
-    brief = ctx.brief
+    brief, eng = ctx.brief, ctx.engine
     jobs: dict[str, Any] = {}
     if "market_research" in brief.modules:
         ctx.set_module_status("market_research", "running")
-        jobs["market_research"] = modules.market_research(ctx.meter, ctx.librarian, brief, ctx.progress)
+        jobs["market_research"] = eng.market_research(brief, ctx.tier, ctx.progress)
     if "competitors" in brief.modules:
         ctx.set_module_status("competitors", "running")
-        jobs["competitors"] = modules.discover_competitors(ctx.meter, ctx.librarian, brief, ctx.progress)
+        jobs["competitors"] = eng.discover_competitors(brief, ctx.tier, ctx.progress)
     results = dict(zip(jobs, await asyncio.gather(*jobs.values(), return_exceptions=True)))
     mr = results.get("market_research")
     if isinstance(mr, BaseException):
-        log.exception("market research failed", exc_info=mr)
-        ctx.event("error", f"Market research hit a problem: {mr}")
+        log.error("market research failed: %r", mr)
+        ctx.event("error", f"Market research hit a problem: {_explain(mr)}")
     elif mr is not None:
-        ctx.save_findings("market_research", mr)
+        ctx.save_findings("market_research", [("market_research", f) for f in mr])
     if "market_research" in jobs:
         ctx.set_module_status("market_research", "done")
     comp = results.get("competitors")
     if isinstance(comp, BaseException):
-        log.exception("competitor discovery failed", exc_info=comp)
-        ctx.event("error", f"Competitor discovery hit a problem: {comp}")
+        log.error("competitor discovery failed: %r", comp)
+        ctx.event("error", f"Competitor discovery hit a problem: {_explain(comp)}")
         return []
     return comp
+
+
+PROFILE_TTL_DAYS = 14
+
+
+async def _profiles_with_cache(ctx: RunContext, chosen: list[dict[str, Any]]) -> list[FindingIn]:
+    """Public competitor profiles are shared across workspaces for 14 days (no product data)."""
+    out: list[FindingIn] = []
+    todo = []
+    for comp in chosen:
+        cached = cache_get(f"profile:{normalize(comp['name'])}")
+        if cached is None:
+            todo.append(comp)
+            continue
+        found = [FindingIn.model_validate(f) for f in cached]
+        out.extend(found)
+        await ctx.progress("competitors", f"{comp['name']}: {len(found)} facts (from cache)", findings=len(found))
+    fresh = await ctx.engine.profile_competitors(ctx.brief, todo, ctx.tier, ctx.progress) if todo else []
+    out.extend(fresh)
+    for comp in todo:
+        mine = [f.model_dump() for f in fresh if f.entity == comp["name"]]
+        if len(mine) > 1:  # don't cache a profile that found (almost) nothing
+            cache_put(f"profile:{normalize(comp['name'])}", "competitor_profile", mine, PROFILE_TTL_DAYS)
+    return out
+
+
+def _explain(exc: BaseException) -> str:
+    if isinstance(exc, QuotaExhausted):
+        return "the free model quota is busy right now; try again in a few minutes"
+    if isinstance(exc, BudgetExhausted):
+        return "the run reached its token budget"
+    return str(exc)[:300]
 
 
 async def execute_run(run_id: str) -> None:
@@ -139,7 +183,7 @@ async def execute_run(run_id: str) -> None:
         if run.started_at is None:
             run.started_at = utcnow()
         run.status = "running"
-    tier = TIERS[ctx.brief.depth]
+    tier = ctx.tier
     if stage == "researching":
         # Picked up after a worker died mid-research: start the stage again cleanly.
         with session_scope() as s:
@@ -171,14 +215,16 @@ async def execute_run(run_id: str) -> None:
             ctx.set_module_status("competitors", "running")
             by_name = {c.get("name"): c for c in candidates}
             chosen = [by_name.get(n) or {"name": n, "website": ""} for n in approved]
-            profiles = await modules.profile_competitors(ctx.meter, ctx.librarian, ctx.brief, chosen, ctx.progress)
-            ctx.save_findings("competitors", profiles)
+            profiles = await _profiles_with_cache(ctx, chosen[: tier.max_competitors])
+            ctx.save_findings("competitors", [(f"competitors/{f.entity}", f) for f in profiles])
             ctx.set_module_status("competitors", "done")
         await _synthesis_stage(ctx, approved, candidates)
     except Exception as exc:  # keep the run's state honest for the user
         log.exception("run %s failed", run_id)
-        ctx.event("error", f"Run failed: {exc}")
-        ctx.set_run(status="failed", error=str(exc)[:2000], finished_at=utcnow(), locked_by=None)
+        ctx.event("error", f"Run failed: {_explain(exc)}")
+        ctx.set_run(status="failed", error=_explain(exc)[:2000], finished_at=utcnow(), locked_by=None)
+    finally:
+        await ctx.engine.aclose()
 
 
 async def _synthesis_stage(ctx: RunContext, approved: list[str], candidates: list[dict[str, Any]]) -> None:
@@ -202,17 +248,17 @@ async def _synthesis_stage(ctx: RunContext, approved: list[str], candidates: lis
                 "confidence": r.confidence,
                 "date_of_fact": r.date_of_fact,
                 "sources": r.sources,
+                "fallback_model": any(src.get("fallback_model") for src in (r.sources or [])),
             }
             for i, r in enumerate(rows)
         ]
     refs = {f["ref"]: f["id"] for f in findings}
     if not findings:
         raise RuntimeError("No findings were collected, so there is nothing to report")
-    chosen = [c for c in candidates if c.get("name") in set(approved)] or [{"name": n} for n in approved]
     try:
-        out = await synthesize(ctx.meter, ctx.brief, findings, chosen)
+        out = await ctx.engine.write_report(ctx.brief, findings, candidates, approved)
     except BudgetExhausted:
-        raise RuntimeError("The run budget ran out before the report could be written")
+        raise RuntimeError("The run's token budget ran out before the report could be written")
     with session_scope() as s:
         common = {"workspace_id": ctx.workspace_id, "run_id": ctx.run_id}
         s.add(Report(**common, module="summary", title=out.get("title") or ctx.brief.industry,
@@ -233,8 +279,9 @@ async def _synthesis_stage(ctx: RunContext, approved: list[str], candidates: lis
         run.stage = "done"
         run.finished_at = utcnow()
         run.locked_by = None
-        run.budget_stopped = ctx.meter.research_should_stop
+        run.tokens_used = ctx.tokens_used
+        run.budget_stopped = ctx.tokens_used >= (run.token_budget or ctx.tier.token_budget) * 0.9
         prog = dict(run.progress or {})
         prog["summary"] = {"status": "done", "findings": len(findings), "last": "Report ready"}
         run.progress = prog
-    ctx.event("done", f"Report ready: {len(findings)} findings, ${ctx.meter.spent_usd:.2f} spent")
+    ctx.event("done", f"Report ready: {len(findings)} findings, {ctx.tokens_used:,} free-tier tokens")
