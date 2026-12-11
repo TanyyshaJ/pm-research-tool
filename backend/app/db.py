@@ -4,9 +4,10 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 
 from sqlalchemy import create_engine
+from sqlalchemy.pool import NullPool
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
-from app.config import settings
+from app.config import ON_VERCEL, settings
 
 
 class Base(DeclarativeBase):
@@ -17,6 +18,9 @@ def _make_engine(url: str):
     kwargs: dict = {"future": True}
     if url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False}
+    elif ON_VERCEL:
+        # Each serverless instance is short-lived; let the provider's pooler hold connections.
+        kwargs["poolclass"] = NullPool
     return create_engine(url, **kwargs)
 
 

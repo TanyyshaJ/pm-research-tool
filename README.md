@@ -54,15 +54,20 @@ Tests: `cd backend && pytest`.
 
 ### Real reports with no API cost
 
-`docs/reports/` holds two real Quick-depth reports researched by hand on 2026-11-30 (Voice AI for customer service, and test management platforms), with every claim linked to its source. To read them in the app, sign up at http://localhost:3000/signup, then load them into your workspace:
+Two real Quick-depth reports, researched by hand on 2026-11-30 (Voice AI for customer service, and test management platforms), ship with the app in `backend/app/sample_reports/`. Every claim links to its source. With the demo model, each new workspace gets both reports on sign-up (`SAMPLE_REPORTS=0` turns this off). To load them into an existing account: `cd backend && python -m scripts.import_report app/sample_reports/voice-ai.json --email you@example.com`.
 
-```bash
-cd backend
-python -m scripts.import_report ../docs/reports/voice-ai.json --email you@example.com
-python -m scripts.import_report ../docs/reports/test-management.json --email you@example.com
-```
+The findings and report text live in `docs/reports/src/`; run `python docs/reports/src/build.py` after editing them.
 
-They appear on the home page as finished runs. The findings and report text live in `docs/reports/src/`; run `python docs/reports/src/build.py` after editing them.
+## Host it on Vercel (free)
+
+The app runs as two Vercel projects from this repo plus a free Neon Postgres database. With the default demo model nothing calls the Anthropic API, so hosting costs nothing on Vercel's Hobby plan (meant for personal, non-commercial use) and Neon's free plan.
+
+1. **API.** At https://vercel.com/new, import this repo. Set **Root Directory** to `backend` and deploy.
+2. **Database.** In that project, open **Storage**, create a **Neon** Postgres database (free plan), and connect it to the project. This sets `DATABASE_URL`. Then **Redeploy** from the Deployments tab. Open `https://<api-project>.vercel.app/api/health` to check it answers `{"ok": true, ...}`.
+3. **Web app.** Import the same repo again as a second project. Set **Root Directory** to `web`, add the environment variable `API_URL` = the API project's URL (for example `https://pm-research-api.vercel.app`), and deploy.
+4. Open the web project's URL and sign up. Both sample reports are in your workspace, and new runs use the demo model.
+
+Optional settings on the API project: `JWT_SECRET` (a long random string; without it one is derived from the database URL), and, for live research later, `LLM_BACKEND=anthropic` with `ANTHROPIC_API_KEY`. On Vercel a run executes inside the request that starts it (`RUN_IN_REQUEST`, on by default there), which suits the demo model; live runs need a longer-running worker (see Postgres notes above).
 
 ## Layout
 

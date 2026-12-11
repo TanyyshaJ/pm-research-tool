@@ -348,7 +348,7 @@ def check(report: dict) -> None:
 
 
 if __name__ == "__main__":
-    out = HERE.parent
+    out = HERE.parents[2] / "backend" / "app" / "sample_reports"
     for name, rep in [("voice-ai", VOICE), ("test-management", TM)]:
         check(rep)
         (out / f"{name}.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False))

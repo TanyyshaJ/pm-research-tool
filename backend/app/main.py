@@ -8,10 +8,14 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import auth, runs
-from app.config import settings
+from app.config import ON_VERCEL, settings
 from app.db import init_db
 
 logging.basicConfig(level=logging.INFO)
+
+if ON_VERCEL:
+    # Serverless platforms may skip ASGI lifespan events, so create tables on import.
+    init_db()
 
 
 @contextlib.asynccontextmanager
