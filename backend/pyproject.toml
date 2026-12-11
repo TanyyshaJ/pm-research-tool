@@ -4,7 +4,6 @@ version = "0.1.0"
 description = "Multi-agent PM research tool: API, run worker and agents"
 requires-python = ">=3.11"
 dependencies = [
-  "anthropic>=2.14",
   "fastapi>=0.115",
   "uvicorn[standard]>=0.30",
   "sqlalchemy>=2.0",
@@ -12,12 +11,13 @@ dependencies = [
   "pyjwt>=2.9",
   "httpx>=0.27",
   "selectolax>=1.0",
+  # Free research engine: DuckDuckGo search and page-text extraction.
+  "ddgs>=9",
+  "trafilatura>=2",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
-# Free research engine (v2): DuckDuckGo search and page-text extraction.
-free = ["ddgs>=9", "trafilatura>=2"]
 
 [build-system]
 requires = ["setuptools>=68"]

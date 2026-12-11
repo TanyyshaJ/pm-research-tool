@@ -3,7 +3,7 @@ import asyncio
 from sqlalchemy import func, select
 
 from app.db import session_scope
-from app.models import UsageEntry, Workspace
+from app.models import UsageEntry
 from app.pipeline import execute_run
 from tests.conftest import signup
 
@@ -20,7 +20,7 @@ def test_signup_login_me(client):
     headers = signup(client)
     me = client.get("/api/me", headers=headers).json()
     assert me["user"]["email"] == "pm@example.com"
-    assert me["usage"]["monthly_budget_usd"] == 25.0
+    assert me["usage"]["daily_run_limit"] == 5 and me["usage"]["runs_left_today"] == 5
     assert client.post("/api/auth/signup", json={"email": "PM@example.com", "password": "another one"}).status_code == 409
     assert client.post("/api/auth/login", json={"email": "pm@example.com", "password": "wrong pass"}).status_code == 401
     assert client.post("/api/auth/login", json={"email": "pm@example.com", "password": "correct horse"}).status_code == 200
@@ -31,11 +31,11 @@ def test_scout_uses_shared_cache_across_workspaces(client, fresh_db):
     a = signup(client, "a@example.com")
     b = signup(client, "b@example.com")
     first = client.post("/api/intake/scout", json={"industry": "Voice AI"}, headers=a).json()
-    assert first["from_cache"] is False and first["spent_usd"] > 0
+    assert first["from_cache"] is False
     assert first["options"]["segments"] and first["options"]["angles"]
     second = client.post("/api/intake/scout", json={"industry": "voice  ai!"}, headers=b).json()
-    assert second["from_cache"] is True and second["spent_usd"] == 0
-    assert [c["purpose"] for c in fresh_db.calls] == ["scout"]
+    assert second["from_cache"] is True
+    assert fresh_db.calls == ["scout"]
 
 
 def test_full_run_with_checkpoint(client, fresh_db):
@@ -64,10 +64,10 @@ def test_full_run_with_checkpoint(client, fresh_db):
     entities = {f["entity"] for f in report["findings"] if f["module"] == "competitors"}
     assert entities == set(approved)
     assert all(f["sources"] for f in report["findings"])
-    assert report["run"]["spent_usd"] > 0
-    with session_scope() as s:
-        metered = s.scalar(select(func.sum(UsageEntry.cost_usd)).where(UsageEntry.run_id == run["id"]))
-    assert abs(metered - report["run"]["spent_usd"]) < 1e-4  # API rounds to 4 decimals
+    comp_report = next(r for r in report["reports"] if r["module"] == "competitors")
+    matrix = {row["competitor"]: row for row in comp_report["data"]["matrix"]}
+    assert set(matrix) == set(approved)
+    assert all(row["citations"] for row in matrix.values())  # every row is backed by findings
     events = client.get(f"/api/runs/{run['id']}/events", headers=headers).json()
     assert events[-1]["kind"] == "done"
 
@@ -79,8 +79,8 @@ def test_competitor_profiles_cached_for_next_run(client, fresh_db):
                           headers=headers).json()
         asyncio.run(execute_run(run["id"]))
         assert client.get(f"/api/runs/{run['id']}", headers=headers).json()["status"] == "done"
-    research_calls = [c for c in fresh_db.calls if c["purpose"] == "research"]
-    assert len(research_calls) == 5  # second run reused all five profiles from the shared cache
+    profile_calls = [c for c in fresh_db.calls if c.startswith("profile:")]
+    assert len(profile_calls) == 7  # second run reused all seven profiles from the shared cache
 
 
 def test_workspace_isolation(client):
@@ -93,22 +93,27 @@ def test_workspace_isolation(client):
     assert client.get("/api/runs", headers=b).json() == []
 
 
-def test_usage_limit_blocks_run_before_it_starts(client):
+def test_daily_run_limit_blocks_run_before_it_starts(client, monkeypatch):
+    import dataclasses
+
+    from app.config import settings
+
+    monkeypatch.setattr("app.usage.settings", dataclasses.replace(settings, daily_run_limit=2))
     headers = signup(client)
-    with session_scope() as s:
-        s.scalar(select(Workspace)).monthly_budget_usd = 1.0
+    for _ in range(2):
+        assert client.post("/api/runs", json={"brief": BRIEF}, headers=headers).status_code == 201
     r = client.post("/api/runs", json={"brief": BRIEF}, headers=headers)
-    assert r.status_code == 402
+    assert r.status_code == 429
     assert client.post("/api/plan", json={"brief": BRIEF}, headers=headers).json()["affordable"] is False
 
 
-def test_active_runs_reserve_budget(client):
+def test_free_runs_record_tokens_not_money(client):
     headers = signup(client)
+    run = client.post("/api/runs", json={"brief": BRIEF, "checkpoint": False}, headers=headers).json()
+    assert run["token_budget"] == 80_000
+    asyncio.run(execute_run(run["id"]))
     with session_scope() as s:
-        s.scalar(select(Workspace)).monthly_budget_usd = 3.0
-    assert client.post("/api/runs", json={"brief": BRIEF}, headers=headers).status_code == 201
-    # The first queued run holds its $2 ceiling, so a second one no longer fits.
-    assert client.post("/api/runs", json={"brief": BRIEF}, headers=headers).status_code == 402
+        assert s.scalar(select(func.coalesce(func.sum(UsageEntry.cost_usd), 0.0))) == 0.0
 
 
 def test_cancel_stops_run(client):

@@ -63,6 +63,7 @@ class FindingIn(BaseModel):
     sources: list[Source] = Field(min_length=1)
     date_of_fact: str = ""
     confidence: Literal["high", "medium", "low"] = "medium"
+    fallback_model: bool = False  # written by a closed-weight fallback model: show a caution label
 
 
 class PlanTask(BaseModel):
@@ -70,15 +71,14 @@ class PlanTask(BaseModel):
     module: str
     kind: str  # scout | research_angle | competitor_discovery | competitor_profile | synthesis
     label: str
-    est_usd: float
 
 
 class Plan(BaseModel):
     modules: list[str]
     added: list[str] = Field(default_factory=list)  # prerequisites the planner added, with why
     tasks: list[PlanTask]
-    estimate_usd: float
-    budget_usd: float
+    estimate_tokens: int
+    token_budget: int
     minutes: str
     checkpoint: bool
 

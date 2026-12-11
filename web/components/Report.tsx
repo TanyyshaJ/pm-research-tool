@@ -10,14 +10,22 @@ const CONF: Record<string, { cls: string; text: string }> = {
   low: { cls: "warn", text: "Weak or disputed" },
 };
 
+const FALLBACK_TIP =
+  "Written by a fallback model (Gemini, not open-weight) when the open models were busy. Check it against the source.";
+
+function FallbackBadge() {
+  return <span className="badge warn" title={FALLBACK_TIP}>Fallback model</span>;
+}
+
 function Citation({ refId, finding }: { refId: string; finding?: Finding }) {
   if (!finding) return <span className="cite muted">[{refId}]</span>;
   const src = finding.sources[0];
   return (
     <span className="cite" tabIndex={0}>
-      <a href={src?.url} target="_blank" rel="noreferrer">[{refId.replace("F", "")}]</a>
+      <a href={src?.url} target="_blank" rel="noreferrer">[{refId.replace("F", "")}{finding.fallback_model ? "*" : ""}]</a>
       <span className="tip">
         <span className={`badge ${CONF[finding.confidence]?.cls}`}>{CONF[finding.confidence]?.text}</span>
+        {finding.fallback_model && <> <FallbackBadge /></>}
         <div style={{ marginTop: 6 }}>{finding.claim}</div>
         {src?.quote && <div className="muted" style={{ marginTop: 6 }}>"{src.quote}"</div>}
         {src && (
@@ -51,17 +59,30 @@ function CitedMarkdown({ text, byRef }: { text: string; byRef: Record<string, Fi
   );
 }
 
+const COLUMN_ORDER = ["star_product", "valuation", "hq", "pricing", "positioning", "icp", "gtm", "strengths", "weaknesses"];
+const LABEL: Record<string, string> = {
+  star_product: "Star product",
+  valuation: "Valuation / funding",
+  hq: "HQ",
+  icp: "Customers",
+  gtm: "Go-to-market",
+};
+
+function matrixColumns(rows: MatrixRow[]): string[] {
+  const present = new Set(rows.flatMap((r) => Object.keys(r)));
+  return COLUMN_ORDER.filter((c) => present.has(c));
+}
+
 function Matrix({ rows, byRef }: { rows: MatrixRow[]; byRef: Record<string, Finding> }) {
   if (!rows?.length) return null;
-  const cols: (keyof MatrixRow)[] = ["positioning", "icp", "pricing", "gtm", "strengths", "weaknesses"];
-  const label: Record<string, string> = { icp: "Customers", gtm: "Go-to-market" };
+  const cols = matrixColumns(rows);
   return (
     <div className="table-wrap" style={{ marginTop: 16 }}>
       <table>
         <thead>
           <tr>
             <th>Competitor</th>
-            {cols.map((c) => <th key={c}>{label[c] ?? c[0].toUpperCase() + c.slice(1)}</th>)}
+            {cols.map((c) => <th key={c}>{LABEL[c] ?? c[0].toUpperCase() + c.slice(1)}</th>)}
           </tr>
         </thead>
         <tbody>
@@ -70,9 +91,10 @@ function Matrix({ rows, byRef }: { rows: MatrixRow[]; byRef: Record<string, Find
               <td>
                 <strong>{r.competitor}</strong>
                 <div className="muted small">{r.kind}</div>
+                {r.fallback_model && <FallbackBadge />}
                 {r.citations.map((c) => <Citation key={c} refId={c} finding={byRef[c]} />)}
               </td>
-              {cols.map((c) => <td key={c}>{String(r[c])}</td>)}
+              {cols.map((c) => <td key={c}>{String(r[c] ?? "")}</td>)}
             </tr>
           ))}
         </tbody>
@@ -82,8 +104,8 @@ function Matrix({ rows, byRef }: { rows: MatrixRow[]; byRef: Record<string, Find
 }
 
 function toCsv(rows: MatrixRow[]): string {
-  const cols = ["competitor", "kind", "positioning", "icp", "pricing", "gtm", "strengths", "weaknesses"] as const;
-  const esc = (v: string) => `"${String(v).replace(/"/g, '""')}"`;
+  const cols = ["competitor", "kind", ...matrixColumns(rows)];
+  const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   return [cols.join(","), ...rows.map((r) => cols.map((c) => esc(r[c])).join(","))].join("\n");
 }
 
@@ -124,7 +146,10 @@ export default function Report({ data }: { data: ReportOut }) {
                 <tr key={f.id}>
                   <td>{f.claim}{f.entity && <div className="muted small">{f.entity}</div>}</td>
                   <td className="muted">{f.type}{f.date_of_fact && ` · ${f.date_of_fact}`}</td>
-                  <td><span className={`badge ${CONF[f.confidence]?.cls}`}>{CONF[f.confidence]?.text}</span></td>
+                  <td>
+                    <span className={`badge ${CONF[f.confidence]?.cls}`}>{CONF[f.confidence]?.text}</span>
+                    {f.fallback_model && <div style={{ marginTop: 4 }}><FallbackBadge /></div>}
+                  </td>
                   <td style={{ wordBreak: "break-all" }}>
                     {f.sources.map((s) => (
                       <div key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.title || s.url}</a></div>
@@ -162,7 +187,7 @@ export default function Report({ data }: { data: ReportOut }) {
         </>
       )}
       <p className="muted small" style={{ marginTop: 16 }}>
-        Hover a number to see the claim and its source. Use your browser's Print to save as PDF.
+        Hover a number to see the claim and its source. A * marks a finding from the fallback model. Use your browser's Print to save as PDF.
       </p>
     </section>
   );

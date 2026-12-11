@@ -35,6 +35,14 @@ class NoProviders(Exception):
     """No provider has an API key set."""
 
 
+class BudgetExhausted(Exception):
+    """The run used its token budget (research stops at 90%; the report may use the rest)."""
+
+
+class RunCancelled(BudgetExhausted):
+    """The user cancelled the run: agents stop the same way they do at the budget."""
+
+
 @dataclass
 class Completion:
     text: str
@@ -89,6 +97,12 @@ class Router:
     transport: httpx.AsyncBaseTransport | None = None  # tests inject a mock
     sleep: Any = asyncio.sleep
     usage: dict[tuple[str, str], Usage] = field(default_factory=lambda: defaultdict(Usage))
+    # Run-level controls, all optional: a token ceiling, a cancel check and a usage sink that
+    # persists each call (agent, provider:model, Completion).
+    token_budget: int | None = None
+    stop_research_at: float = 0.9
+    should_stop: Any = None
+    on_usage: Any = None
     _limiters: dict[str, Limiter] = field(default_factory=dict)
     _client: httpx.AsyncClient | None = None
 
@@ -134,6 +148,22 @@ class Router:
         # fallback only when every open provider would keep us waiting over 30 seconds.
         return sorted(out, key=lambda t: (t[0] > 30, t[2].fallback, t[0] > 5, t[1], t[0]))
 
+    @property
+    def tokens_used(self) -> int:
+        return sum(u.input_tokens + u.output_tokens for u in self.usage.values())
+
+    @property
+    def research_should_stop(self) -> bool:
+        return self.token_budget is not None and self.tokens_used >= self.token_budget * self.stop_research_at
+
+    def _check_budget(self, agent: str, synthesis: bool) -> None:
+        if self.should_stop is not None and self.should_stop():
+            raise RunCancelled(f"{agent}: run cancelled")
+        if self.token_budget is None:
+            return
+        if self.tokens_used >= self.token_budget or (not synthesis and self.research_should_stop):
+            raise BudgetExhausted(f"{agent}: run token budget reached")
+
     async def complete(
         self,
         *,
@@ -145,7 +175,9 @@ class Router:
         json_mode: bool = False,
         private: bool = False,
         temperature: float = 0.2,
+        synthesis: bool = False,
     ) -> Completion:
+        self._check_budget(agent, synthesis)
         est = estimate_tokens(system) + estimate_tokens(user) + max_tokens
         tried: set[str] = set()
         rounds = 0
@@ -195,6 +227,8 @@ class Router:
             u.input_tokens += result.input_tokens
             u.output_tokens += result.output_tokens
             u.seconds += result.seconds
+            if self.on_usage is not None:
+                self.on_usage(agent, lane, result)
             return result
 
     async def _call(

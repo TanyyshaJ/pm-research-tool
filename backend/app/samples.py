@@ -13,7 +13,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.agents.planner import build_plan
+from app.engine.planner import build_plan
 from app.models import Finding, Report, Run, RunEvent, utcnow
 from app.schemas import Brief
 
@@ -36,9 +36,7 @@ def import_report_data(s: Session, data: dict[str, Any], workspace_id: str, user
         brief=brief.model_dump(),
         plan=plan.model_dump(),
         checkpoint=False,
-        estimate_usd=plan.estimate_usd,
-        budget_usd=plan.budget_usd,
-        spent_usd=0.0,
+        token_budget=plan.token_budget,
         competitor_candidates=data.get("competitor_candidates"),
         approved_competitors=data.get("approved_competitors"),
         progress={

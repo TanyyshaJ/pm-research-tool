@@ -1,4 +1,5 @@
-"""Usage metering and limits. A run is refused before it starts if it could overspend."""
+"""Usage and limits for the free engine. Runs cost nothing, so the limits protect the shared
+free-tier quotas: a number of runs per workspace per day, plus token totals for visibility."""
 
 from __future__ import annotations
 
@@ -7,48 +8,47 @@ from datetime import datetime, timezone
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.models import Run, UsageEntry, Workspace
 
 
-def month_start(now: datetime | None = None) -> datetime:
+def day_start(now: datetime | None = None) -> datetime:
     now = now or datetime.now(timezone.utc)
-    return now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    return now.replace(hour=0, minute=0, second=0, microsecond=0)
 
 
-def spent_this_month(session: Session, workspace_id: str) -> float:
+def month_start(now: datetime | None = None) -> datetime:
+    return day_start(now).replace(day=1)
+
+
+def runs_today(session: Session, workspace_id: str) -> int:
+    return int(session.scalar(
+        select(func.count(Run.id)).where(Run.workspace_id == workspace_id, Run.created_at >= day_start())
+    ) or 0)
+
+
+def tokens_this_month(session: Session, workspace_id: str) -> int:
     total = session.scalar(
-        select(func.coalesce(func.sum(UsageEntry.cost_usd), 0.0)).where(
-            UsageEntry.workspace_id == workspace_id,
-            UsageEntry.created_at >= month_start(),
+        select(func.coalesce(func.sum(UsageEntry.input_tokens + UsageEntry.output_tokens), 0)).where(
+            UsageEntry.workspace_id == workspace_id, UsageEntry.created_at >= month_start()
         )
     )
-    return float(total or 0.0)
-
-
-def reserved_by_active_runs(session: Session, workspace_id: str) -> float:
-    """Budget still held by runs that haven't finished (their ceiling minus what they spent)."""
-    rows = session.execute(
-        select(Run.budget_usd, Run.spent_usd).where(
-            Run.workspace_id == workspace_id,
-            Run.status.in_(("queued", "running", "awaiting_approval", "synthesizing")),
-        )
-    ).all()
-    return float(sum(max(budget - spent, 0.0) for budget, spent in rows))
+    return int(total or 0)
 
 
 def usage_summary(session: Session, workspace: Workspace) -> dict:
-    spent = spent_this_month(session, workspace.id)
-    reserved = reserved_by_active_runs(session, workspace.id)
+    used = runs_today(session, workspace.id)
+    limit = settings.daily_run_limit
     return {
         "plan": workspace.plan,
-        "monthly_budget_usd": workspace.monthly_budget_usd,
-        "spent_usd": round(spent, 4),
-        "reserved_usd": round(reserved, 4),
-        "available_usd": round(max(workspace.monthly_budget_usd - spent - reserved, 0.0), 4),
-        "period_start": month_start().isoformat(),
+        "runs_today": used,
+        "daily_run_limit": limit,
+        "runs_left_today": max(limit - used, 0),
+        "tokens_this_month": tokens_this_month(session, workspace.id),
+        "period_start": day_start().isoformat(),
     }
 
 
-def can_afford(session: Session, workspace: Workspace, run_budget_usd: float) -> tuple[bool, dict]:
+def can_start_run(session: Session, workspace: Workspace) -> tuple[bool, dict]:
     summary = usage_summary(session, workspace)
-    return summary["available_usd"] >= run_budget_usd, summary
+    return summary["runs_left_today"] > 0, summary
