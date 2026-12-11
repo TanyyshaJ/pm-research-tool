@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from app.engine.evidence import Finding, _norm, extract, gather
-from app.engine.router import Router
+from app.engine.router import QuotaExhausted, Router
 
 CAUTION = (
     "> Caution: parts of this tab were written by a fallback model (Gemini, not open-weight). "
@@ -86,6 +86,13 @@ async def market_research(router: Router, industry: str, depth: Depth) -> TabRes
         evidence=evidence,
         max_findings=20,
     )
+    if len(findings) < 3:
+        return TabResult(
+            "market",
+            f"## Market\n\nNot enough sourced evidence was found for {industry} in this run "
+            f"({len(findings)} verified findings). Try a broader industry name or a deeper run.",
+            findings,
+        )
     md = await router.complete(
         agent=agent,
         system=WRITE_SYSTEM,
@@ -167,10 +174,13 @@ async def competitors(router: Router, industry: str, depth: Depth) -> TabResult:
         if not ev:
             return name, {}
         sources = "\n\n".join(f"[{i}] {e.title} ({e.url})\n" + "\n...\n".join(e.passages) for i, e in enumerate(ev, 1))
-        comp = await router.complete(
-            agent=agent, system=PROFILE_SYSTEM, user=f"Company: {name}\n\n{sources}", role="fast",
-            max_tokens=700, json_mode=True,
-        )
+        try:
+            comp = await router.complete(
+                agent=agent, system=PROFILE_SYSTEM, user=f"Company: {name}\n\n{sources}", role="fast",
+                max_tokens=700, json_mode=True,
+            )
+        except QuotaExhausted:
+            return name, {}  # keep the company in the list without a profile
         try:
             data = comp.json()
         except ValueError:

@@ -98,12 +98,17 @@ async def extract(
         f"Question: {question}\nKinds to use: {kinds}\nAt most {max_findings} findings.\n\n"
         + "\n\n".join(numbered)
     )
-    comp = await router.complete(
-        agent=agent, system=EXTRACT_SYSTEM, user=user, role="fast", max_tokens=2_500, json_mode=True
-    )
-    try:
-        rows = comp.json().get("findings", [])
-    except (ValueError, AttributeError):
+    rows = None
+    for role, max_tokens in (("fast", 3_000), ("strong", 4_000)):
+        comp = await router.complete(
+            agent=agent, system=EXTRACT_SYSTEM, user=user, role=role, max_tokens=max_tokens, json_mode=True
+        )
+        try:
+            rows = comp.json().get("findings", [])
+            break
+        except (ValueError, AttributeError):
+            continue  # cut-off or malformed JSON: try once more on the strong model
+    if rows is None:
         return []
     out = []
     for row in rows:

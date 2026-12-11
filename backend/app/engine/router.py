@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import re
+import sys
 import time
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -22,6 +24,7 @@ from app.engine.limiter import Limiter
 from app.engine.providers import Provider, default_providers
 
 MAX_WAIT_S = 90.0  # longer than this and we'd rather try the next provider
+MAX_ROUNDS = 4  # times we wait out a moment when every provider is rate limiting us
 
 
 class QuotaExhausted(Exception):
@@ -96,8 +99,17 @@ class Router:
                 "Set at least one of GROQ_API_KEY, GEMINI_API_KEY, OPENROUTER_API_KEY, "
                 "CLOUDFLARE_API_TOKEN (all have free tiers)."
             )
+        # Groq and others meter each model separately, so limits are kept per provider and model.
         for p in self.providers:
-            self._limiters.setdefault(p.name, Limiter(p.limits))
+            for role in ("strong", "fast"):
+                for model in p.models_for(role):
+                    self._limiter(p, model)
+
+    def _limiter(self, p: Provider, model: str) -> Limiter:
+        key = f"{p.name}:{model}"
+        if key not in self._limiters:
+            self._limiters[key] = Limiter(p.limits)
+        return self._limiters[key]
 
     @property
     def client(self) -> httpx.AsyncClient:
@@ -109,17 +121,18 @@ class Router:
         if self._client is not None:
             await self._client.aclose()
 
-    def _candidates(self, role: str, tokens: int, private: bool) -> list[tuple[float, int, Provider]]:
+    def _candidates(self, role: str, tokens: int, private: bool) -> list[tuple[float, int, Provider, str]]:
         out = []
         for i, p in enumerate(self.providers):
             if private and p.public_data_only:
                 continue
-            if not p.model_for(role):
-                continue
-            wait = self._limiters[p.name].wait_time(tokens)
-            if wait is not None:
-                out.append((wait, i, p))
-        return sorted(out, key=lambda t: (t[0] > 5, t[1], t[0]))  # prefer order unless it means waiting
+            for model in p.models_for(role):
+                wait = self._limiter(p, model).wait_time(tokens)
+                if wait is not None:
+                    out.append((wait, i, p, model))
+        # Open-weight providers first, even at the cost of a short wait; the closed-weight
+        # fallback only when every open provider would keep us waiting over 30 seconds.
+        return sorted(out, key=lambda t: (t[0] > 30, t[2].fallback, t[0] > 5, t[1], t[0]))
 
     async def complete(
         self,
@@ -135,33 +148,49 @@ class Router:
     ) -> Completion:
         est = estimate_tokens(system) + estimate_tokens(user) + max_tokens
         tried: set[str] = set()
+        rounds = 0
         while True:
-            cands = [c for c in self._candidates(role, est, private) if c[2].name not in tried]
+            cands = [c for c in self._candidates(role, est, private) if f"{c[2].name}:{c[3]}" not in tried]
+            if not cands and tried and rounds < MAX_ROUNDS:
+                # Every provider said "slow down": wait for the soonest one to reopen, then retry all.
+                rounds += 1
+                tried.clear()
+                soonest = min(
+                    (lim.blocked_until - lim.clock() for lim in self._limiters.values()),
+                    default=0.0,
+                )
+                pause = min(max(soonest, 5.0), MAX_WAIT_S)
+                self.usage[(agent, "waiting")].waited_s += pause
+                await self.sleep(pause)
+                continue
             if not cands:
                 raise QuotaExhausted(f"{agent}: no free provider has room (tried {sorted(tried)})")
-            wait, _, provider = cands[0]
+            wait, _, provider, model = cands[0]
             if wait > MAX_WAIT_S and len(cands) > 1:
-                wait, _, provider = min(cands, key=lambda c: c[0])
+                wait, _, provider, model = min(cands, key=lambda c: c[0])
+            lane = f"{provider.name}:{model}"
             if wait > 0:
-                self.usage[(agent, provider.name)].waited_s += wait
+                # Sleep, then re-check: other agents may have taken the room while we waited.
+                self.usage[(agent, lane)].waited_s += wait
                 await self.sleep(wait)
-            limiter = self._limiters[provider.name]
+                continue
+            limiter = self._limiter(provider, model)
             entry = limiter.reserve(est)
             try:
-                result = await self._call(provider, role, system, user, max_tokens, json_mode, temperature)
+                result = await self._call(provider, model, system, user, max_tokens, json_mode, temperature)
             except _RateLimited as e:
                 limiter.settle(entry, 0)
                 limiter.block_for(e.retry_after)
-                self.usage[(agent, provider.name)].rate_limited += 1
-                tried.add(provider.name)
+                self.usage[(agent, lane)].rate_limited += 1
+                tried.add(lane)
                 continue
             except _ProviderError:
                 limiter.settle(entry, 0)
                 limiter.block_for(30)
-                tried.add(provider.name)
+                tried.add(lane)
                 continue
             limiter.settle(entry, result.input_tokens + result.output_tokens)
-            u = self.usage[(agent, provider.name)]
+            u = self.usage[(agent, lane)]
             u.calls += 1
             u.input_tokens += result.input_tokens
             u.output_tokens += result.output_tokens
@@ -169,9 +198,8 @@ class Router:
             return result
 
     async def _call(
-        self, p: Provider, role: str, system: str, user: str, max_tokens: int, json_mode: bool, temperature: float
+        self, p: Provider, model: str, system: str, user: str, max_tokens: int, json_mode: bool, temperature: float
     ) -> Completion:
-        model = p.model_for(role)
         body: dict[str, Any] = {
             "model": model,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
@@ -180,6 +208,9 @@ class Router:
         }
         if json_mode:
             body["response_format"] = {"type": "json_object"}
+        for prefix, extra in p.extra_body.items():
+            if model.startswith(prefix):
+                body.update(extra)
         headers = {"Authorization": f"Bearer {p.api_key}", **p.extra_headers}
         started = time.monotonic()
         try:
@@ -187,13 +218,15 @@ class Router:
         except httpx.HTTPError as e:
             raise _ProviderError(str(e)) from e
         if r.status_code == 429:
+            if os.environ.get("PMR_DEBUG"):
+                print(f"[429] {p.name} {model}: {r.text[:160]}", file=sys.stderr)
             raise _RateLimited(_retry_after(r))
         if r.status_code >= 500 or r.status_code in (401, 403, 404):
             raise _ProviderError(f"{p.name} {r.status_code}: {r.text[:200]}")
         if r.status_code >= 400:
             # A 400 is usually our request (e.g. json mode unsupported): retry once without it.
             if json_mode:
-                return await self._call(p, role, system, user, max_tokens, False, temperature)
+                return await self._call(p, model, system, user, max_tokens, False, temperature)
             raise _ProviderError(f"{p.name} {r.status_code}: {r.text[:200]}")
         data = r.json()
         usage = data.get("usage") or {}

@@ -48,9 +48,9 @@ async def main() -> None:
         n_comp = len(result["tabs"]["competitors"]["data"].get("competitors", []))
         print(f"\n== {industry} ({args.depth}) in {secs:.0f}s: {tot_in:,} in + {tot_out:,} out tokens, "
               f"{n_find} verified findings, {n_comp} competitors")
-        print(f"{'agent':<12} {'provider':<11} {'calls':>5} {'in':>8} {'out':>7} {'429s':>5} {'waited':>7}")
+        print(f"{'agent':<12} {'provider:model':<40} {'calls':>5} {'in':>8} {'out':>7} {'429s':>5} {'waited':>7}")
         for r in result["usage"]:
-            print(f"{r['agent']:<12} {r['provider']:<11} {r['calls']:>5} {r['input_tokens']:>8,} "
+            print(f"{r['agent']:<12} {r['provider']:<40} {r['calls']:>5} {r['input_tokens']:>8,} "
                   f"{r['output_tokens']:>7,} {r['rate_limited']:>5} {r['waited_s']:>6.0f}s")
 
 

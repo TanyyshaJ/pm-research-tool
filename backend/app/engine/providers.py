@@ -24,20 +24,30 @@ class Provider:
     name: str
     base_url: str
     key_env: str
-    models: dict[str, str]  # role -> provider model id
+    # role -> model ids. Several models per role = several lanes: Groq meters each model
+    # separately, so spreading "fast" work over three models triples its free throughput.
+    models: dict[str, str | list[str]]
     limits: Limits
     # Closed-weight fallback: findings it writes carry a caution label in the report.
     fallback: bool = False
     # Never send uploaded documents here (free-tier data may be used for training).
     public_data_only: bool = False
     extra_headers: dict[str, str] = field(default_factory=dict)
+    # Extra request fields per model prefix, e.g. low reasoning effort for gpt-oss so its
+    # hidden reasoning doesn't eat the output budget and cut the JSON short.
+    extra_body: dict[str, dict] = field(default_factory=dict)
 
     @property
     def api_key(self) -> str | None:
         return os.environ.get(self.key_env) or None
 
+    def models_for(self, role: str) -> list[str]:
+        m = self.models.get(role) or self.models.get("default") or []
+        return [m] if isinstance(m, str) else list(m)
+
     def model_for(self, role: str) -> str | None:
-        return self.models.get(role) or self.models.get("default")
+        ms = self.models_for(role)
+        return ms[0] if ms else None
 
 
 def _limits(prefix: str, rpm: int, tpm: int, rpd: int, tpd: int) -> Limits:
@@ -56,8 +66,12 @@ def default_providers() -> list[Provider]:
             name="groq",
             base_url="https://api.groq.com/openai/v1",
             key_env="GROQ_API_KEY",
-            models={"strong": "openai/gpt-oss-120b", "fast": "openai/gpt-oss-20b"},
+            models={
+                "strong": ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"],
+                "fast": ["openai/gpt-oss-20b", "qwen/qwen3.8-27b", "openai/gpt-oss-120b"],
+            },
             limits=_limits("GROQ", rpm=30, tpm=8_000, rpd=1_000, tpd=200_000),
+            extra_body={"openai/gpt-oss": {"reasoning_effort": "low"}},
         ),
         Provider(
             name="gemini",

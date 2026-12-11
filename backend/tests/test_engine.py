@@ -71,7 +71,7 @@ def test_router_falls_back_on_429_and_marks_fallback(monkeypatch):
     assert calls == ["groq.test", "gemini.test"]
     assert comp.provider == "gemini" and comp.fallback and comp.json() == {"ok": True}
     rows = {r["provider"]: r for r in router.report()}
-    assert rows["groq"]["rate_limited"] == 1 and rows["gemini"]["calls"] == 1
+    assert rows["groq:groq-big"]["rate_limited"] == 1 and rows["gemini:gemini-big"]["calls"] == 1
 
 
 def test_private_data_never_goes_to_public_only_provider(monkeypatch):
