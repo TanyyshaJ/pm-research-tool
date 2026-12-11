@@ -1,0 +1,30 @@
+# Render Blueprint: the FastAPI backend on Render's free plan.
+# Runs (2-3 minutes each) execute in the API process (INLINE_WORKER), so no request has to stay open.
+services:
+  - type: web
+    name: pm-research-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install .
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: LLM_BACKEND
+        value: free
+      - key: INLINE_WORKER
+        value: "1"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false

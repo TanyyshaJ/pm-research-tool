@@ -63,16 +63,20 @@ Two real Quick-depth reports, researched by hand on 2026-11-30 (Voice AI for cus
 
 The findings and report text live in `docs/reports/src/`; run `python docs/reports/src/build.py` after editing them.
 
-## Host it on Vercel (free)
+## Host it for free (Vercel web + Render API + Neon database)
 
-The app runs as two Vercel projects from this repo plus a free Neon Postgres database. With the default demo model no model API is called, so hosting costs nothing on Vercel's Hobby plan (meant for personal, non-commercial use) and Neon's free plan.
+A live run takes 2-3 minutes. That is too long for a Vercel function on the free Hobby plan (5-minute cap, and Vercel's proxy gives up if the backend sends nothing for 2 minutes). So the API runs on Render's free plan, where runs execute in the background inside the API process. The web app stays on Vercel.
 
-1. **API.** At https://vercel.com/new, import this repo. Set **Root Directory** to `backend` and deploy.
-2. **Database.** In that project, open **Storage**, create a **Neon** Postgres database (free plan), and connect it to the project. This sets `DATABASE_URL`. Then **Redeploy** from the Deployments tab. Open `https://<api-project>.vercel.app/api/health` to check it answers `{"ok": true, ...}`.
-3. **Web app.** Import the same repo again as a second project. Set **Root Directory** to `web`, add the environment variable `API_URL` = the API project's URL (for example `https://pm-research-api.vercel.app`), and deploy.
-4. Open the web project's URL and sign up. Both sample reports are in your workspace, and new runs use the demo model.
+1. **Database.** Create a free Postgres project at https://neon.tech and copy its connection string.
+2. **API on Render.** At https://dashboard.render.com choose **New > Blueprint**, pick this repo (it reads `render.yaml`), and fill in the secret values when asked: `DATABASE_URL` (from Neon), `GROQ_API_KEY`, `TAVILY_API_KEY`, and optionally `GEMINI_API_KEY` and `OPENROUTER_API_KEY`. Open `https://<service>.onrender.com/api/health` and check it answers `{"ok": true, ...}`.
+3. **Web on Vercel.** At https://vercel.com/new import this repo, set **Root Directory** to `web`, add `API_URL` = the Render URL, and deploy.
+4. Open the Vercel URL and sign up.
 
-Optional settings on the API project: `JWT_SECRET` (a long random string; without it one is derived from the database URL), and, for live research, `LLM_BACKEND=free` with the free keys above. On Vercel a run executes inside the request that starts it (`RUN_IN_REQUEST`, on by default there), which suits the demo model; live runs need a longer-running worker (see Postgres notes above).
+The free Render service sleeps after 15 minutes with no traffic, so the first visit after a break takes about a minute to wake up. It stays awake while a run is going, because the run page checks progress every few seconds.
+
+Keys go only in the Render dashboard, never in the repo or in chat.
+
+The API can still be hosted on Vercel with the demo model (`backend/vercel.json`, `RUN_IN_REQUEST` on by default there), but live runs need Render or another always-on host.
 
 ## Layout
 
