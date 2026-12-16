@@ -20,10 +20,11 @@ class Hit:
     engine: str
 
 
-async def search(query: str, *, max_results: int = 8, hard: bool = False) -> list[Hit]:
-    """``hard=True`` lets a scarce Tavily credit be used (valuations, market size)."""
-    if hard and os.environ.get("TAVILY_API_KEY"):
-        hits = await _tavily(query, max_results)
+async def search(query: str, *, max_results: int = 8, hard: bool = False, news: bool = False) -> list[Hit]:
+    """``hard=True`` lets a scarce Tavily credit be used (valuations, market size).
+    ``news=True`` asks Tavily for news from the last 12 months (the News agent)."""
+    if (hard or news) and os.environ.get("TAVILY_API_KEY"):
+        hits = await _tavily(query, max_results, news)
         if hits:
             return hits
     if os.environ.get("SEARXNG_URL"):
@@ -33,7 +34,7 @@ async def search(query: str, *, max_results: int = 8, hard: bool = False) -> lis
     hits = [h for h in await _ddg(query, max_results) if h.url.startswith("http")]
     if not hits and os.environ.get("TAVILY_API_KEY"):
         # DuckDuckGo often shows cloud servers a captcha; fall back to Tavily's free credits.
-        hits = await _tavily(query, max_results)
+        hits = await _tavily(query, max_results, news)
     return hits
 
 
@@ -68,12 +69,15 @@ async def _ddg(query: str, n: int) -> list[Hit]:
     return [Hit(r.get("title", ""), r["href"], r.get("body", ""), "duckduckgo") for r in rows if r.get("href")]
 
 
-async def _tavily(query: str, n: int) -> list[Hit]:
+async def _tavily(query: str, n: int, news: bool = False) -> list[Hit]:
+    body: dict = {"query": query, "max_results": n}
+    if news:
+        body |= {"topic": "news", "days": 365}
     try:
         async with httpx.AsyncClient(timeout=30) as c:
             r = await c.post(
                 "https://api.tavily.com/search",
-                json={"query": query, "max_results": n},
+                json=body,
                 headers={"Authorization": f"Bearer {os.environ['TAVILY_API_KEY']}"},
             )
             r.raise_for_status()

@@ -7,7 +7,7 @@
 DO $$
 DECLARE t text;
 BEGIN
-  FOREACH t IN ARRAY ARRAY['runs', 'run_events', 'findings', 'reports', 'usage_entries'] LOOP
+  FOREACH t IN ARRAY ARRAY['runs', 'run_events', 'findings', 'reports', 'usage_entries', 'documents'] LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format('DROP POLICY IF EXISTS workspace_isolation ON %I', t);
     EXECUTE format(

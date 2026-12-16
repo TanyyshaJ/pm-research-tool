@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import PlainTextResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -11,7 +12,8 @@ from app.engine.router import BudgetExhausted, NoProviders, QuotaExhausted
 from app.engine.scout_options import to_options
 from app.engine.service import make_engine
 from app.db import get_session
-from app.models import Finding, Report, Run, RunEvent, Workspace, utcnow
+from app.export import run_markdown
+from app.models import Document, Finding, Report, Run, RunEvent, Workspace, utcnow
 from app.schemas import ApproveIn, PlanIn, ScoutIn
 from app.security import Principal, current_principal
 from app.usage import can_start_run, usage_summary
@@ -93,7 +95,13 @@ def preview_plan(body: PlanIn, p: Principal = Depends(current_principal),
 @router.post("/runs", status_code=201)
 def create_run(body: PlanIn, p: Principal = Depends(current_principal),
                session: Session = Depends(get_session)) -> dict:
+    if body.brief.document_ids:
+        mine = set(session.scalars(select(Document.id).where(
+            Document.workspace_id == p.workspace_id, Document.id.in_(body.brief.document_ids))).all())
+        if mine != set(body.brief.document_ids):
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Document not found")
     plan = build_plan(body.brief, body.checkpoint)
+    brief = body.brief.model_copy(update={"modules": plan.modules})  # with prerequisites the planner added
     workspace = _workspace(session, p)
     ok, usage = can_start_run(session, workspace)
     if not ok:
@@ -104,8 +112,8 @@ def create_run(body: PlanIn, p: Principal = Depends(current_principal),
     run = Run(
         workspace_id=workspace.id,
         created_by=p.user.id,
-        depth=body.brief.depth,
-        brief=body.brief.model_dump(),
+        depth=brief.depth,
+        brief=brief.model_dump(),
         plan=plan.model_dump(),
         checkpoint=plan.checkpoint,
         token_budget=plan.token_budget,
@@ -169,9 +177,7 @@ def cancel_run(run_id: str, p: Principal = Depends(current_principal), session: 
     return _run_out(run)
 
 
-@router.get("/runs/{run_id}/report")
-def run_report(run_id: str, p: Principal = Depends(current_principal), session: Session = Depends(get_session)) -> dict:
-    run = _run(session, p, run_id)
+def _report_data(session: Session, run: Run) -> dict:
     reports = session.scalars(select(Report).where(Report.run_id == run.id)).all()
     findings = session.scalars(select(Finding).where(Finding.run_id == run.id).order_by(Finding.created_at)).all()
     return {
@@ -184,6 +190,21 @@ def run_report(run_id: str, p: Principal = Depends(current_principal), session: 
             for f in findings
         ],
     }
+
+
+@router.get("/runs/{run_id}/report")
+def run_report(run_id: str, p: Principal = Depends(current_principal), session: Session = Depends(get_session)) -> dict:
+    return _report_data(session, _run(session, p, run_id))
+
+
+@router.get("/runs/{run_id}/export.md", response_class=PlainTextResponse)
+def export_markdown(run_id: str, p: Principal = Depends(current_principal), session: Session = Depends(get_session)):
+    data = _report_data(session, _run(session, p, run_id))
+    if not data["reports"]:
+        raise HTTPException(status.HTTP_409_CONFLICT, "The report isn't ready yet")
+    slug = "".join(c if c.isalnum() else "-" for c in (data["run"]["brief"] or {}).get("industry", "report").lower()).strip("-")
+    return PlainTextResponse(run_markdown(data["run"], data["reports"], data["findings"]), media_type="text/markdown",
+                             headers={"Content-Disposition": f'attachment; filename="{slug[:60] or "report"}.md"'})
 
 
 @router.get("/usage")

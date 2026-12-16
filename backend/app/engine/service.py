@@ -8,7 +8,7 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from app.config import settings
-from app.engine import modules
+from app.engine import agents, modules
 from app.engine.router import Completion, Router
 from app.tiers import STOP_RESEARCH_AT
 
@@ -35,8 +35,17 @@ class FreeEngine:
     async def profile_competitors(self, brief, competitors, tier, on_progress):
         return await modules.profile_competitors(self.router, brief, competitors, tier, on_progress)
 
-    async def write_report(self, brief, findings, candidates, approved):
-        return await modules.write_report(self.router, brief, findings, candidates, approved)
+    async def customers(self, brief, tier, on_progress, competitors=None):
+        return await agents.customers(self.router, brief, tier, on_progress, competitors)
+
+    async def news(self, brief, tier, on_progress, competitors=None):
+        return await agents.news(self.router, brief, tier, on_progress, competitors)
+
+    async def deep_dive(self, brief, jobs, tier, on_progress):
+        return await agents.deep_dive(self.router, brief, jobs, tier, on_progress)
+
+    async def write_report(self, brief, findings, candidates, approved, docs=None):
+        return await modules.write_report(self.router, brief, findings, candidates, approved, docs)
 
     async def aclose(self) -> None:
         await self.router.aclose()

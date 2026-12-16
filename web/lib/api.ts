@@ -36,10 +36,26 @@ export type Brief = {
   region: string;
   horizon_months: number;
   depth: "quick" | "standard" | "deep";
-  modules: ("market_research" | "competitors")[];
+  modules: ModuleId[];
   known_competitors: string[];
   notes: string;
+  product_name: string;
+  product_url: string;
+  product_description: string;
+  document_ids: string[];
 };
+
+export type ModuleId =
+  | "market_research"
+  | "competitors"
+  | "features"
+  | "customers"
+  | "pricing"
+  | "news"
+  | "opportunities"
+  | "fit_check";
+
+export type UploadedDoc = { id: string; filename: string; kind: string; chars: number; created_at: string };
 
 export type Plan = {
   modules: string[];
@@ -126,15 +142,15 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+async function request(path: string, init: { method?: string; body?: unknown; form?: FormData } = {}): Promise<Response> {
   const token = getToken();
   const res = await fetch(`/api${path}`, {
-    method: init.method ?? (init.body ? "POST" : "GET"),
+    method: init.method ?? (init.body || init.form ? "POST" : "GET"),
     headers: {
-      "Content-Type": "application/json",
+      ...(init.form ? {} : { "Content-Type": "application/json" }),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
-    body: init.body ? JSON.stringify(init.body) : undefined,
+    body: init.form ?? (init.body ? JSON.stringify(init.body) : undefined),
   });
   if (!res.ok) {
     let detail: any = undefined;
@@ -151,7 +167,31 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
     }
     throw new ApiError(res.status, message, detail);
   }
+  return res;
+}
+
+export async function api<T>(path: string, init: { method?: string; body?: unknown; form?: FormData } = {}): Promise<T> {
+  const res = await request(path, init);
+  if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
+}
+
+export async function uploadDocument(file: File): Promise<UploadedDoc> {
+  const form = new FormData();
+  form.append("file", file);
+  return api<UploadedDoc>("/documents", { form });
+}
+
+/** Download an authenticated file (the Markdown export) through the browser. */
+export async function download(path: string, fallbackName: string) {
+  const res = await request(path);
+  const name = res.headers.get("content-disposition")?.match(/filename="([^"]+)"/)?.[1] ?? fallbackName;
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export const tokens = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}K` : `${n}`);
