@@ -1,6 +1,7 @@
 "use client";
 
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { useEffect, useMemo, useState } from "react";
 import { download, type Finding, type MatrixRow, type ReportOut } from "@/lib/api";
 
@@ -59,10 +60,15 @@ function Cites({ refs, byRef }: { refs?: string[]; byRef: ByRef }) {
 
 function CitedMarkdown({ text, byRef }: { text: string; byRef: ByRef }) {
   // Turn [F12] into links the renderer swaps for hoverable citations.
-  const linked = text.replace(/\[(F\d+)\]/g, "[$1](#cite-$1)");
+  // Models sometimes cite in prose as "(F13, F23)"; treat that like [F13][F23].
+  const bracketed = text.replace(/\(\s*(F\d+(?:\s*[,;]\s*F\d+)*)\s*\)/g, (_, refs: string) =>
+    refs.split(/[,;]/).map((r) => `[${r.trim()}]`).join(""),
+  );
+  const linked = bracketed.replace(/\[(F\d+)\]/g, "[$1](#cite-$1)");
   return (
     <div className="prose">
       <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
         components={{
           a: ({ href, children }) => {
             const m = href?.match(/^#cite-(F\d+)$/);
@@ -319,10 +325,10 @@ function Opportunities({ items, byRef }: { items?: Opp[]; byRef: ByRef }) {
             <span className={`badge ${STRENGTH[o.strength] ?? ""}`}>{o.strength} evidence</span>
           </div>
           <div className="small muted">{o.type.replace(/_/g, " ")} {o.fallback_model && <FallbackBadge />}</div>
-          <p style={{ margin: "8px 0" }}>{o.description}<Cites refs={o.evidence} byRef={byRef} /></p>
+          <CitedMarkdown text={o.description + (/\[F\d+\]/.test(o.description) ? "" : " " + o.evidence.map((r) => `[${r}]`).join(""))} byRef={byRef} />
           {o.doc_refs > 0 && <p className="small muted">Also backed by {o.doc_refs} passage(s) of your documents.</p>}
-          <p className="small" style={{ margin: "4px 0" }}><strong>Why now:</strong> {o.why_now}</p>
-          <p className="small" style={{ margin: "4px 0" }}><strong>Risk:</strong> {o.risks}</p>
+          <div className="small"><CitedMarkdown text={`**Why now:** ${o.why_now}`} byRef={byRef} /></div>
+          <div className="small"><CitedMarkdown text={`**Risk:** ${o.risks}`} byRef={byRef} /></div>
         </div>
       ))}
     </div>
@@ -381,7 +387,11 @@ function TabBody({ id, data, byRef }: { id: string; data: ReportOut; byRef: ByRe
       {fallbackCount > 0 && (
         <p className="small"><FallbackBadge /> {fallbackCount} finding{fallbackCount > 1 ? "s" : ""} in this tab came from the fallback model.</p>
       )}
-      <CitedMarkdown text={rep?.markdown ?? ""} byRef={byRef} />
+      {id === "opportunities" && d.items?.length > 0 ? (
+        rep?.markdown?.startsWith("> **Caution") && <CitedMarkdown text={rep.markdown.split("\n\n")[0]} byRef={byRef} />
+      ) : (
+        <CitedMarkdown text={rep?.markdown ?? ""} byRef={byRef} />
+      )}
       {id === "summary" && d.open_questions?.length > 0 && (
         <div style={{ marginTop: 16 }}>
           <h3>Worth asking next</h3>

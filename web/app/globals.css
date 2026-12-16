@@ -94,7 +94,7 @@ button.ghost, .btn.ghost { background: transparent; color: var(--ink); border-co
 .meter > span { display: block; height: 100%; background: var(--accent); }
 
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; overflow-x: auto; }
-.tab { background: none; border: none; color: var(--muted); border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 12px; }
+.tab { white-space: nowrap; background: none; border: none; color: var(--muted); border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 12px; }
 .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
 
 .prose { max-width: 72ch; }
@@ -150,3 +150,5 @@ td.no { text-align: center; color: var(--line); }
   a { color: #000; }
   .table-wrap { overflow: visible; }
 }
+
+.opp .prose p { margin: 6px 0; }

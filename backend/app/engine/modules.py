@@ -404,7 +404,8 @@ _CATEGORY_WORDS = set(
     "ai voice agent agents agentic enterprise platform platforms software solution solutions customer service "
     "contact center centre conversational automation automated intelligent intelligence artificial test testing "
     "management tool tools app suite cloud no-code low-code answer engine assistant assistants for and the of "
-    "with a an in to your sales support helpdesk call calls case orchestration unified based powered".split()
+    "with a an in to your sales support helpdesk call calls case orchestration unified based powered omnichannel "
+    "resolution-first voice-first ai-powered ai-native concierge first native end-to-end real-time".split()
 )
 
 
@@ -415,7 +416,7 @@ def clean_star_product(value: str, company: str = "", industry: str = "") -> str
     if not v or v.lower() in ("unknown", "n/a", "none"):
         return ""
     words = re.findall(r"[\w.&'-]+", v)
-    if len(words) > 6 or (industry and _norm(v) == _norm(industry)):
+    if len(words) > 6 or "," in v or (industry and _norm(v) == _norm(industry)):
         return ""
     company_words = {w.lower() for w in re.findall(r"[\w.&'-]+", company)}
     named = [w for w in words if (w[0].isupper() or any(c.isupper() for c in w[1:]) or w.lower() in company_words)

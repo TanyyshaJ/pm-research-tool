@@ -473,6 +473,12 @@ def _doc_block(passages: list[tuple[str, str]]) -> str:
     return "\n\n".join(f"D{i} ({name}): {text}" for i, (name, text) in enumerate(passages, 1))
 
 
+def bracket_refs(text: str) -> str:
+    """Models write "(F13, F23)" or a bare F13 in prose; the report links [F13][F23]."""
+    text = re.sub(r"\(\s*(F\d+(?:\s*[,;]\s*F\d+)*)\s*\)", lambda m: "".join(f"[{x.strip()}]" for x in re.split(r"[,;]", m.group(1))), text)
+    return re.sub(r"(?<![\[\w])(F\d+)(?![\]\w])", r"[\1]", text)
+
+
 def score_opportunity(refs: list[str], by_ref: dict[str, dict[str, Any]], doc_refs: int = 0) -> tuple[int, str]:
     pts = sum(CONF_WEIGHT.get(by_ref[r]["confidence"], 2) for r in refs) + doc_refs
     modules = {by_ref[r]["module"] for r in refs}
@@ -511,8 +517,8 @@ async def opportunities(
         score, label = score_opportunity(refs, by_ref, doc_refs)
         items.append({
             "title": str(o["title"])[:140], "type": str(o.get("type", "")),
-            "description": str(o.get("description", "")), "why_now": str(o.get("why_now", "")),
-            "risks": str(o.get("risks", "")), "evidence": refs, "doc_refs": doc_refs,
+            "description": bracket_refs(str(o.get("description", ""))), "why_now": bracket_refs(str(o.get("why_now", ""))),
+            "risks": bracket_refs(str(o.get("risks", ""))), "evidence": refs, "doc_refs": doc_refs,
             "score": score, "strength": label,
             "fallback_model": comp.fallback or any(by_ref[r].get("fallback_model") for r in refs),
         })
@@ -577,8 +583,8 @@ async def fit_check(
     )
     names = [n for n, _ in passages]
     return {
-        "position_md": str(data.get("position_md", "")),
-        "positioning_md": str(data.get("positioning_md", "")),
+        "position_md": bracket_refs(str(data.get("position_md", ""))),
+        "positioning_md": bracket_refs(str(data.get("positioning_md", ""))),
         "strengths": [s for s in data.get("strengths", []) if isinstance(s, dict)][:6],
         "gaps": [g for g in data.get("gaps", []) if isinstance(g, dict)][:8],
         "questions": [str(q) for q in data.get("questions", [])][:5],
