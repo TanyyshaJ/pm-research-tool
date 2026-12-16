@@ -7,7 +7,7 @@ import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import auth, runs
+from app.api import auth, documents, runs
 from app.config import ON_VERCEL, settings
 from app.db import init_db
 
@@ -31,7 +31,7 @@ async def lifespan(app: FastAPI):
         task.cancel()
 
 
-app = FastAPI(title="PM Research Tool", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="PM Research Tool", version="0.3.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
@@ -41,6 +41,7 @@ app.add_middleware(
 )
 app.include_router(auth.router)
 app.include_router(runs.router)
+app.include_router(documents.router)
 
 
 @app.get("/api/health")

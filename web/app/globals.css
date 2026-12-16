@@ -121,3 +121,32 @@ th { color: var(--muted); font-weight: 600; white-space: nowrap; }
   h1 { font-size: 23px; }
   .card { padding: 16px; }
 }
+
+/* Phase 2: tables per agent */
+th.sortable { cursor: pointer; user-select: none; }
+th.sortable:hover { color: var(--ink); }
+td.yes { text-align: center; color: var(--good); }
+td.no { text-align: center; color: var(--line); }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; white-space: nowrap; border: 1px solid var(--line); }
+.tag.stakes { color: var(--muted); }
+.tag.diff { color: var(--accent); border-color: var(--accent); }
+.tag.emerging { color: var(--good); border-color: var(--good); }
+.timeline { list-style: none; margin: 16px 0 0; padding: 0; border-left: 2px solid var(--line); }
+.timeline li { position: relative; padding: 0 0 14px 16px; }
+.timeline li::before { content: ""; position: absolute; left: -6px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.quote { border-left: 3px solid var(--line); padding: 2px 0 2px 12px; margin: 8px 0; color: var(--muted); font-style: italic; }
+.opp { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.opp + .opp { margin-top: 12px; }
+.print-section + .print-section { margin-top: 28px; }
+
+@media print {
+  body { background: #fff; color: #000; font-size: 12px; }
+  .topbar, .tabs, .no-print, button, .btn { display: none !important; }
+  .card { border: none; padding: 0; }
+  .shell { max-width: none; padding: 0; }
+  .cite .tip { display: none !important; }
+  .print-section { break-before: page; }
+  .print-section:first-of-type { break-before: auto; }
+  a { color: #000; }
+  .table-wrap { overflow: visible; }
+}

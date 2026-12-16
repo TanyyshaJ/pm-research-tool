@@ -50,15 +50,19 @@ def _allowed(url: str) -> bool:
 
 
 async def gather(
-    question: str, queries: list[str], *, pages: int = 6, hard: bool = False, seen: set[str] | None = None
+    question: str, queries: list[str], *, pages: int = 6, hard: bool = False, seen: set[str] | None = None,
+    news: bool = False,
 ) -> list[Evidence]:
     seen = seen if seen is not None else set()
-    results = await asyncio.gather(*(search.search(q, hard=hard) for q in queries))
+    results = await asyncio.gather(*(search.search(q, hard=hard, news=news) for q in queries))
     urls: list[str] = []
-    for hits in results:
-        for h in hits:
-            if h.url not in seen and _allowed(h.url) and h.url not in urls:
-                urls.append(h.url)
+    # Round-robin across queries, so the page cap doesn't hand every slot to the first query.
+    for rank in range(max((len(h) for h in results), default=0)):
+        for hits in results:
+            if rank < len(hits):
+                url = hits[rank].url
+                if url not in seen and _allowed(url) and url not in urls:
+                    urls.append(url)
     urls = urls[:pages]
     seen.update(urls)
     async with httpx.AsyncClient(timeout=20, follow_redirects=True, headers={"User-Agent": reader.UA}) as c:
@@ -105,9 +109,10 @@ async def extract(
         )
         try:
             rows = comp.json().get("findings", [])
-            break
         except (ValueError, AttributeError):
             continue  # cut-off or malformed JSON: try once more on the strong model
+        if rows:
+            break  # an empty list from the fast model gets one more try on the strong model
     if rows is None:
         return []
     out = []

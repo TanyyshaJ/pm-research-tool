@@ -5,8 +5,14 @@ import Report from "@/components/Report";
 import { api, tokens, type ReportOut, type Run, type RunEvent } from "@/lib/api";
 
 const MODULE_LABEL: Record<string, string> = {
-  market_research: "Market research",
-  competitors: "Competitor analysis",
+  market_research: "Market",
+  competitors: "Competitors",
+  features: "Features",
+  customers: "Customers",
+  pricing: "Pricing",
+  news: "News",
+  opportunities: "Opportunities",
+  fit_check: "Fit Check",
   summary: "Report",
 };
 const FINISHED = new Set(["done", "failed", "cancelled"]);
@@ -170,7 +176,7 @@ export default function RunPage({ params }: { params: Promise<{ id: string }> })
 
       {report && (
         <>
-          <p className="muted small">
+          <p className="muted small no-print">
             {report.findings.length} findings · {tokens(run.tokens_used ?? 0)} free-tier tokens · cost $0
             {run.budget_stopped && " · research stopped early at the token limit"}
           </p>

@@ -397,6 +397,30 @@ numbers. Be concise: short headings, short paragraphs, tables where they help.""
 
 MATRIX_FIELDS = ("star_product", "valuation", "market_cap", "total_funding", "last_round", "ownership",
                  "hq", "pricing", "positioning")
+_DATED_FIELDS = ("valuation", "market_cap", "total_funding", "last_round")
+
+# Words that describe a product category rather than name a product.
+_CATEGORY_WORDS = set(
+    "ai voice agent agents agentic enterprise platform platforms software solution solutions customer service "
+    "contact center centre conversational automation automated intelligent intelligence artificial test testing "
+    "management tool tools app suite cloud no-code low-code answer engine assistant assistants for and the of "
+    "with a an in to your sales support helpdesk call calls case orchestration unified based powered".split()
+)
+
+
+def clean_star_product(value: str, company: str = "", industry: str = "") -> str:
+    """Return a product name, or '' when the value is a date-stamped, generic or descriptive phrase
+    ("Enterprise conversational AI platform", "Voice AI agents for customer service")."""
+    v = re.sub(r"\s*\((?:19|20)\d\d[^)]*\)\s*$", "", (value or "").strip()).strip(" .")
+    if not v or v.lower() in ("unknown", "n/a", "none"):
+        return ""
+    words = re.findall(r"[\w.&'-]+", v)
+    if len(words) > 6 or (industry and _norm(v) == _norm(industry)):
+        return ""
+    company_words = {w.lower() for w in re.findall(r"[\w.&'-]+", company)}
+    named = [w for w in words if (w[0].isupper() or any(c.isupper() for c in w[1:]) or w.lower() in company_words)
+             and w.lower() not in _CATEGORY_WORDS]
+    return v if named else ""
 
 
 def _line(f: dict[str, Any]) -> str:
@@ -405,7 +429,8 @@ def _line(f: dict[str, Any]) -> str:
     return f"{f['ref']} | {f['type']} | {f['claim']}{when} | conf={f['confidence']}{mark}"
 
 
-def competitor_matrix(findings: list[dict[str, Any]], candidates: list[dict[str, Any]], approved: list[str]) -> list[dict[str, Any]]:
+def competitor_matrix(findings: list[dict[str, Any]], candidates: list[dict[str, Any]], approved: list[str],
+                      industry: str = "") -> list[dict[str, Any]]:
     """One row per competitor, every cell from a cited finding (no model call)."""
     by_name = {c.get("name"): c for c in candidates}
     rows = []
@@ -415,9 +440,16 @@ def competitor_matrix(findings: list[dict[str, Any]], candidates: list[dict[str,
         cell: dict[str, str] = {}
         cites: list[str] = []
         for f in mine:
-            if f["type"] in MATRIX_FIELDS and f["type"] not in cell:
-                cell[f["type"]] = f["claim"].split(": ", 1)[-1] + (f" ({f['date_of_fact']})" if f.get("date_of_fact") else "")
-                cites.append(f["ref"])
+            if f["type"] not in MATRIX_FIELDS or f["type"] in cell:
+                continue
+            value = f["claim"].split(": ", 1)[-1]
+            if f["type"] == "star_product":
+                value = clean_star_product(value, name, industry)
+                if not value:
+                    continue
+            when = f" ({f['date_of_fact']})" if f.get("date_of_fact") and f["type"] in _DATED_FIELDS else ""
+            cell[f["type"]] = value + when
+            cites.append(f["ref"])
         if cand.get("open_source"):
             money = "Open source (no valuation)"
         elif cand.get("parent_company") and not (cell.get("valuation") or cell.get("market_cap")):
@@ -429,7 +461,7 @@ def competitor_matrix(findings: list[dict[str, Any]], candidates: list[dict[str,
         rows.append({
             "competitor": name,
             "kind": cand.get("kind", ""),
-            "star_product": cell.get("star_product") or cand.get("star_product") or "unknown",
+            "star_product": cell.get("star_product") or clean_star_product(str(cand.get("star_product") or ""), name, industry) or "unknown",
             "valuation": money,
             "hq": cell.get("hq", "unknown"),
             "pricing": cell.get("pricing", "unknown"),
@@ -440,54 +472,128 @@ def competitor_matrix(findings: list[dict[str, Any]], candidates: list[dict[str,
     return rows
 
 
-async def write_report(
-    router: Router, brief: Brief, findings: list[dict[str, Any]], candidates: list[dict[str, Any]], approved: list[str]
-) -> dict[str, Any]:
-    market = [f for f in findings if f["module"] == "market_research"]
-    comps = [f for f in findings if f["module"] == "competitors"]
-    matrix = competitor_matrix(findings, candidates, approved)
-    out: dict[str, Any] = {"title": f"{brief.segment or brief.industry}: market and competitors",
-                           "market_research_md": "", "competitors_md": "", "executive_summary_md": "",
-                           "competitor_matrix": matrix, "open_questions": []}
+SECTIONS = {
+    "market_research": ("report/market", "Section: Market. Sub-sections: Market size (a table of estimates: source, year, "
+                        "value, CAGR), Growth drivers, Segments and regions, Regulation, What to watch in the next 24 months.", 1_800, 3),
+    "competitors": ("report/competitors", "Section: Competitive landscape, 3-5 short paragraphs: who leads, how the field "
+                    "splits (direct / indirect / emerging), where the money is (valuations, funding), and gaps. A detailed "
+                    "table follows separately, so don't repeat it.", 1_200, 1),
+    "features": ("report/features", "Section: Feature landscape, 2-4 short paragraphs: what every product has (table "
+                 "stakes), the 5-10 highlight features and who leads each, and what is emerging. A full feature matrix "
+                 "follows separately, so don't repeat it.", 1_200, 3),
+    "customers": ("report/customers", "Section: Voice of the customer. Sub-sections: Top pains (ranked), Jobs to be done, "
+                  "What customers praise, Complaints by competitor, Why people switch. Quote sparingly.", 1_400, 2),
+    "pricing": ("report/pricing", "Section: Pricing and business models, 2-4 short paragraphs: common pricing models, "
+                "typical price points, free tiers and trials, and pricing gaps. A per-competitor table follows separately.", 1_000, 2),
+    "news": ("report/news", "Section: Trends and moves of the last 12 months: 3-5 short paragraphs on what the funding, "
+             "acquisitions, launches and partnerships say about where the market is going. A dated timeline follows separately.", 1_000, 2),
+}
+TITLES = {"summary": "Summary", "market_research": "Market research", "competitors": "Competitor analysis",
+          "features": "Feature landscape", "customers": "Voice of the customer", "pricing": "Pricing and business models",
+          "news": "Trends and moves", "opportunities": "Gaps and opportunities", "fit_check": "Your product: Fit Check"}
 
-    async def section(agent: str, prompt: str, rows: list[dict[str, Any]], max_tokens: int) -> str:
+
+def _expand_cites(inner: str) -> str:
+    refs: list[str] = []
+    for part in re.split(r"\s*[,;]\s*", inner):
+        m = re.fullmatch(r"F(\d+)\s*[-\u2010-\u2015]\s*F?(\d+)", part.strip())
+        if m and 0 < int(m.group(2)) - int(m.group(1)) <= 15:
+            refs += [f"F{i}" for i in range(int(m.group(1)), int(m.group(2)) + 1)]
+        elif re.fullmatch(r"F\d+", part.strip()):
+            refs.append(part.strip())
+    return "".join(f"[{r}]" for r in refs)
+
+
+def fix_citations(text: str) -> str:
+    # Models cite as 【F1】, [ F1 ], [F1, F3] or [F82-F90]; the web app links [F1][F3].
+    text = re.sub(r"【\s*(F\d+)\s*】", r"[\1]", str(text))
+    return re.sub(r"\[\s*(F\d+(?:\s*(?:[,;]|[-\u2010-\u2015])\s*F?\d+)*)\s*\]", lambda m: _expand_cites(m.group(1)), text)
+
+
+async def write_report(
+    router: Router, brief: Brief, findings: list[dict[str, Any]], candidates: list[dict[str, Any]], approved: list[str],
+    docs: list[tuple[str, str]] | None = None,
+) -> dict[str, Any]:
+    """Every tab's text and tables. Returns {"title", "summary_md", "open_questions", "sections": {module: md},
+    "data": {module: {...}}}."""
+    from app.engine import agents
+
+    mods = list(brief.modules)
+    industry = brief.segment or brief.industry
+    out: dict[str, Any] = {"title": f"{industry}: market research", "summary_md": "", "open_questions": [],
+                           "sections": {}, "data": {}}
+    if "competitors" in mods:
+        out["data"]["competitors"] = {"matrix": competitor_matrix(findings, candidates, approved, industry),
+                                      "candidates": candidates}
+    if "features" in mods:
+        raw = [f["claim"].split(": ", 1)[-1] for f in findings if f["module"] == "features"]
+        try:
+            mapping = await agents.cluster_features(router, raw)
+        except Exception:  # a table without merged names beats no table
+            mapping = {}
+        out["data"]["features"] = {"matrix": agents.feature_matrix(findings, mapping)}
+    if "pricing" in mods:
+        out["data"]["pricing"] = {"table": agents.pricing_table(findings, approved)}
+    if "news" in mods:
+        out["data"]["news"] = {"timeline": agents.timeline(findings)}
+    if "customers" in mods:
+        out["data"]["customers"] = {"voices": agents.voice_of_customer(findings)}
+
+    async def section(mod: str) -> str:
+        agent, prompt, max_tokens, minimum = SECTIONS[mod]
+        rows = [f for f in findings if f["module"] == mod]
+        if len(rows) < minimum:
+            return (f"Not enough sourced evidence was found for this tab in this run ({len(rows)} verified "
+                    "findings). Try a broader industry name or a deeper run.")
+        extra = ""
+        if mod == "features":
+            top = out["data"]["features"]["matrix"]["rows"][:25]
+            extra = "\nFeature coverage (feature: tag, competitors that have it):\n" + "\n".join(
+                f"- {r['feature']}: {r['tag']}, {r['coverage']}" for r in top)
         comp = await router.complete(
             agent=agent, system=WRITE_SYSTEM, synthesis=True, max_tokens=max_tokens,
-            user=f"{brief.as_prompt()}\n\n{prompt}\n\nFindings:\n" + "\n".join(_line(f) for f in rows),
+            user=f"{brief.as_prompt()}\n\n{prompt}{extra}\n\nFindings:\n" + "\n".join(_line(f) for f in rows[:90]),
         )
         caution = comp.fallback or any(f.get("fallback_model") for f in rows)
         return (CAUTION + "\n\n" if caution else "") + comp.text
 
-    jobs = {}
-    if "market_research" in brief.modules:
-        jobs["market_research_md"] = section(
-            "report/market",
-            "Section: Market. Sub-sections: Market size (a table of estimates: source, year, value, CAGR), "
-            "Growth drivers, Segments and regions, Regulation, What to watch in the next 24 months.",
-            market, 1_800,
-        ) if len(market) >= 3 else None
-    if "competitors" in brief.modules and comps:
-        jobs["competitors_md"] = section(
-            "report/competitors",
-            "Section: Competitive landscape, 3-5 short paragraphs: who leads, how the field splits "
-            "(direct / indirect / emerging), where the money is (valuations, funding), and gaps. "
-            "A detailed table follows separately, so don't repeat it.",
-            comps, 1_200,
-        )
-    results = await asyncio.gather(*(j for j in jobs.values() if j is not None))
-    for key, value in zip([k for k, j in jobs.items() if j is not None], results):
-        out[key] = value
-    if "market_research" in brief.modules and not out["market_research_md"]:
-        out["market_research_md"] = (
-            f"Not enough sourced evidence was found for this market in this run ({len(market)} verified "
-            "findings). Try a broader industry name or a deeper run."
-        )
+    async def safe(coro, fallback):
+        try:
+            return await coro
+        except (QuotaExhausted, BudgetExhausted) as e:
+            return fallback(e)
+
+    jobs: dict[str, Any] = {m: safe(section(m), lambda e: "_This tab couldn't be written: the free model quota or "
+                                    "the run's token budget ran out. The tables and evidence below are complete._")
+                            for m in mods if m in SECTIONS}
+    if "opportunities" in mods:
+        jobs["opportunities"] = safe(agents.opportunities(router, brief, findings, docs or []), lambda e: {"items": []})
+    if "fit_check" in mods:
+        jobs["fit_check"] = safe(agents.fit_check(router, brief, findings, docs or [], out["data"].get("features", {}).get("matrix")),
+                                 lambda e: {})
+    results = dict(zip(jobs, await asyncio.gather(*jobs.values())))
+    for mod, value in results.items():
+        if mod == "opportunities":
+            out["data"]["opportunities"] = value
+            text = agents.opportunities_md(value)
+            caution = any(o.get("fallback_model") for o in value.get("items", []))
+            out["sections"][mod] = (CAUTION + "\n\n" if caution else "") + text
+        elif mod == "fit_check":
+            out["data"]["fit_check"] = value
+            out["sections"][mod] = (CAUTION + "\n\n" if value.get("fallback_model") else "") + agents.fit_check_md(value)
+        else:
+            out["sections"][mod] = value
+
+    opp_titles = [o["title"] for o in out["data"].get("opportunities", {}).get("items", [])[:3]]
+    picked = agents.pick_findings(findings, per_module=12, limit=90)
+    lines = "\n".join(_line(f) for f in picked)
+    opp = ("\nTop opportunities found: " + "; ".join(opp_titles)) if opp_titles else ""
     summary = await router.complete(
         agent="report/summary", system=WRITE_SYSTEM, synthesis=True, max_tokens=2_000, json_mode=True,
         user=(
-            f"{brief.as_prompt()}\n\nWrite the executive summary as JSON {{\"summary_md\": \"<5-8 bullets: "
-            "the things the PM must know, each cited>\", \"open_questions\": [3 next questions]}}.\n\n"
-            "Findings:\n" + "\n".join(_line(f) for f in findings[:80])
+            f"{brief.as_prompt()}{opp}\n\nWrite the executive summary as JSON {{\"summary_md\": \"<Markdown: a one-line "
+            "bottom line, then 'Key numbers' (up to 5 bullets with numbers), then 'What matters' (4-6 bullets), "
+            "every bullet cited>\", \"open_questions\": [3 next questions]}}.\n\nFindings:\n" + lines
         ),
     )
     try:
@@ -502,16 +608,13 @@ async def write_report(
         # Some models answer JSON mode with the wrong keys; ask once more for plain Markdown.
         retry = await router.complete(
             agent="report/summary", system=WRITE_SYSTEM, synthesis=True, max_tokens=1_000,
-            user=f"{brief.as_prompt()}\n\nWrite 5-8 Markdown bullets: what the PM must know, each cited.\n\n"
-                 "Findings:\n" + "\n".join(_line(f) for f in findings[:80]),
+            user=f"{brief.as_prompt()}\n\nWrite 5-8 Markdown bullets: what the PM must know, each cited.\n\nFindings:\n" + lines,
         )
         body, summary = retry.text, retry
-    data["summary_md"] = body
-    caution = summary.fallback or any(f.get("fallback_model") for f in findings[:80])
-    out["executive_summary_md"] = (CAUTION + "\n\n" if caution else "") + str(data.get("summary_md", ""))
+    if opp_titles:
+        body = str(body) + "\n\n**Top opportunities** (see the Opportunities tab): " + "; ".join(opp_titles)
+    caution = summary.fallback or any(f.get("fallback_model") for f in picked)
+    out["summary_md"] = fix_citations((CAUTION + "\n\n" if caution else "") + str(body))
     out["open_questions"] = [str(q) for q in data.get("open_questions", [])][:5]
-    for key in ("market_research_md", "competitors_md", "executive_summary_md"):
-        # Some models cite as 【F1】 or [F1, F3]; the web app links [F1][F3].
-        text = re.sub(r"【\s*(F\d+)\s*】", r"[\1]", str(out.get(key, "")))
-        out[key] = re.sub(r"\[(F\d+(?:\s*,\s*F\d+)+)\]", lambda m: "".join(f"[{x.strip()}]" for x in m.group(1).split(",")), text)
+    out["sections"] = {k: fix_citations(v) for k, v in out["sections"].items()}
     return out

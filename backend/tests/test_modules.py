@@ -128,8 +128,8 @@ def test_report_adds_caution_when_fallback_findings_are_used(monkeypatch):
     ]
     router = _router(monkeypatch, [{"x": 1}, {"summary_md": "- point [F1]", "open_questions": ["q"]}])
     out = asyncio.run(modules.write_report(router, Brief(industry="Voice AI", modules=["market_research"]), findings, [], []))
-    assert out["market_research_md"].startswith(modules.CAUTION)
-    assert out["executive_summary_md"].startswith(modules.CAUTION)
+    assert out["sections"]["market_research"].startswith(modules.CAUTION)
+    assert out["summary_md"].startswith(modules.CAUTION)
     assert out["open_questions"] == ["q"]
 
 

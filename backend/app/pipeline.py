@@ -1,4 +1,4 @@
-"""Run lifecycle: research in parallel -> competitor checkpoint -> profiles -> synthesis.
+"""Run lifecycle: research in parallel -> competitor checkpoint -> profiles + deep dives -> synthesis.
 
 State lives in the database after every stage, so a run survives a worker restart and the
 user can close the tab. Agents share state only through findings (the evidence store).
@@ -16,9 +16,10 @@ from app.cache import cache_get, cache_put, normalize
 from app.db import session_scope
 from app.engine.router import BudgetExhausted, Completion, QuotaExhausted
 from app.engine.service import make_engine
-from app.models import Finding, Report, Run, RunEvent, UsageEntry, utcnow
+from app.engine.modules import TITLES
+from app.models import Document, Finding, Report, Run, RunEvent, UsageEntry, utcnow
 from app.schemas import Brief, FindingIn
-from app.tiers import TIERS
+from app.tiers import TIERS, estimate
 
 log = logging.getLogger(__name__)
 
@@ -30,7 +31,7 @@ class RunContext:
         self.brief = Brief.model_validate(run.brief)
         self.tier = TIERS[self.brief.depth]
         self.base_tokens = run.tokens_used or 0  # a resumed run keeps what it already used
-        budget = run.token_budget or self.tier.token_budget
+        budget = run.token_budget or estimate(self.tier, self.brief.modules)[1]
         self.engine = make_engine(
             token_budget=max(budget - self.base_tokens, 1_000),
             should_stop=self.cancelled,
@@ -113,24 +114,33 @@ class RunContext:
 
 
 async def _research_stage(ctx: RunContext) -> list[dict[str, Any]] | None:
-    """Market research and competitor discovery in parallel. Returns candidates (or None)."""
+    """Agents that need no competitor list run together: Market and competitor discovery (and
+    Customers and News when the run has no Competitors agent; otherwise they wait for the list,
+    because searching by product name finds far better evidence). Returns competitor candidates
+    (or None when Competitors isn't part of the run)."""
     brief, eng = ctx.brief, ctx.engine
     jobs: dict[str, Any] = {}
     if "market_research" in brief.modules:
-        ctx.set_module_status("market_research", "running")
         jobs["market_research"] = eng.market_research(brief, ctx.tier, ctx.progress)
     if "competitors" in brief.modules:
-        ctx.set_module_status("competitors", "running")
         jobs["competitors"] = eng.discover_competitors(brief, ctx.tier, ctx.progress)
+    elif "customers" in brief.modules:
+        jobs["customers"] = eng.customers(brief, ctx.tier, ctx.progress)
+    if "news" in brief.modules and "competitors" not in brief.modules:
+        jobs["news"] = eng.news(brief, ctx.tier, ctx.progress)
+    for mod in jobs:
+        ctx.set_module_status(mod, "running")
     results = dict(zip(jobs, await asyncio.gather(*jobs.values(), return_exceptions=True)))
-    mr = results.get("market_research")
-    if isinstance(mr, BaseException):
-        log.error("market research failed: %r", mr)
-        ctx.event("error", f"Market research hit a problem: {_explain(mr)}")
-    elif mr is not None:
-        ctx.save_findings("market_research", [("market_research", f) for f in mr])
-    if "market_research" in jobs:
-        ctx.set_module_status("market_research", "done")
+    for mod in ("market_research", "customers", "news"):
+        if mod not in results:
+            continue
+        res = results[mod]
+        if isinstance(res, BaseException):
+            log.error("%s failed: %r", mod, res)
+            ctx.event("error", f"{TITLES.get(mod, mod)} hit a problem: {_explain(res)}")
+        else:
+            ctx.save_findings(mod, [(mod, f) for f in res])
+        ctx.set_module_status(mod, "done")
     comp = results.get("competitors")
     if isinstance(comp, BaseException):
         log.error("competitor discovery failed: %r", comp)
@@ -160,6 +170,36 @@ async def _profiles_with_cache(ctx: RunContext, chosen: list[dict[str, Any]]) ->
         mine = [f.model_dump() for f in fresh if f.entity == comp["name"]]
         if len(mine) > 1:  # don't cache a profile that found (almost) nothing
             cache_put(f"profile:{normalize(comp['name'])}", "competitor_profile", mine, PROFILE_TTL_DAYS)
+    return out
+
+
+async def _deep_dives_with_cache(ctx: RunContext, chosen: list[dict[str, Any]]) -> dict[str, list[FindingIn]]:
+    """Features and Pricing for the top competitors. Public pages only, so results are shared
+    across workspaces for 14 days, per competitor and per agent."""
+    want_all = {m for m in ("features", "pricing") if m in ctx.brief.modules}
+    out: dict[str, list[FindingIn]] = {m: [] for m in want_all}
+    if not want_all:
+        return out
+    jobs = []
+    for comp in chosen[: ctx.tier.deep_dive_competitors]:
+        todo = set()
+        for mod in want_all:
+            cached = cache_get(f"{mod}:{normalize(comp['name'])}")
+            if cached is None:
+                todo.add(mod)
+                continue
+            found = [FindingIn.model_validate(f) for f in cached]
+            out[mod].extend(found)
+            await ctx.progress(mod, f"{comp['name']}: {len(found)} {mod} facts (from cache)", findings=len(found))
+        if todo:
+            jobs.append((comp, todo))
+    fresh = await ctx.engine.deep_dive(ctx.brief, jobs, ctx.tier, ctx.progress) if jobs else {}
+    for comp, todo in jobs:
+        for mod in todo:
+            mine = [f for f in fresh.get(mod, []) if f.entity == comp["name"]]
+            out[mod].extend(mine)
+            if len(mine) > 1:
+                cache_put(f"{mod}:{normalize(comp['name'])}", f"competitor_{mod}", [f.model_dump() for f in mine], PROFILE_TTL_DAYS)
     return out
 
 
@@ -206,18 +246,44 @@ async def execute_run(run_id: str) -> None:
                 approved = [c["name"] for c in candidates[: tier.max_competitors]]
             stage = "profiling"
         if stage == "profiling" and "competitors" in ctx.brief.modules:
+            deep = [m for m in ("features", "pricing") if m in ctx.brief.modules]
+            named = [m for m in ("customers", "news") if m in ctx.brief.modules]
             with session_scope() as s:  # a resumed profiling stage starts clean
                 for f in s.scalars(
-                    select(Finding).where(Finding.run_id == run_id, Finding.module == "competitors")
+                    select(Finding).where(Finding.run_id == run_id, Finding.module.in_(["competitors", *deep, *named]))
                 ).all():
                     s.delete(f)
             ctx.set_run(stage="profiling", approved_competitors=approved)
-            ctx.set_module_status("competitors", "running")
+            for mod in ["competitors", *deep, *named]:
+                ctx.set_module_status(mod, "running")
             by_name = {c.get("name"): c for c in candidates}
             chosen = [by_name.get(n) or {"name": n, "website": ""} for n in approved]
-            profiles = await _profiles_with_cache(ctx, chosen[: tier.max_competitors])
+            top = [c["name"] for c in chosen[:6]]
+            extra = {"customers": ctx.engine.customers, "news": ctx.engine.news}
+            profiles, dives, *named_out = await asyncio.gather(
+                _profiles_with_cache(ctx, chosen[: tier.max_competitors]),
+                _deep_dives_with_cache(ctx, chosen),
+                *(extra[m](ctx.brief, tier, ctx.progress, top) for m in named),
+                return_exceptions=True,
+            )
+            for mod, res in zip(named, named_out):
+                if isinstance(res, BaseException):
+                    log.error("%s failed: %r", mod, res)
+                    ctx.event("error", f"{TITLES.get(mod, mod)} hit a problem: {_explain(res)}")
+                else:
+                    ctx.save_findings(mod, [(mod, f) for f in res])
+                ctx.set_module_status(mod, "done")
+            if isinstance(profiles, BaseException):
+                raise profiles
             ctx.save_findings("competitors", [(f"competitors/{f.entity}", f) for f in profiles])
             ctx.set_module_status("competitors", "done")
+            if isinstance(dives, BaseException):
+                log.error("deep dives failed: %r", dives)
+                ctx.event("error", f"Features and Pricing hit a problem: {_explain(dives)}")
+                dives = {}
+            for mod in deep:
+                ctx.save_findings(mod, [(f"{mod}/{f.entity}", f) for f in dives.get(mod, [])])
+                ctx.set_module_status(mod, "done")
         await _synthesis_stage(ctx, approved, candidates)
     except Exception as exc:  # keep the run's state honest for the user
         log.exception("run %s failed", run_id)
@@ -225,6 +291,16 @@ async def execute_run(run_id: str) -> None:
         ctx.set_run(status="failed", error=_explain(exc)[:2000], finished_at=utcnow(), locked_by=None)
     finally:
         await ctx.engine.aclose()
+
+
+def _load_documents(ctx: RunContext) -> list[tuple[str, str]]:
+    """The run's uploaded documents, from this workspace only."""
+    ids = list(ctx.brief.document_ids)
+    if not ids:
+        return []
+    with session_scope() as s:
+        rows = s.scalars(select(Document).where(Document.workspace_id == ctx.workspace_id, Document.id.in_(ids))).all()
+        return [(d.filename, d.text) for d in rows]
 
 
 async def _synthesis_stage(ctx: RunContext, approved: list[str], candidates: list[dict[str, Any]]) -> None:
@@ -255,22 +331,25 @@ async def _synthesis_stage(ctx: RunContext, approved: list[str], candidates: lis
     refs = {f["ref"]: f["id"] for f in findings}
     if not findings:
         raise RuntimeError("No findings were collected, so there is nothing to report")
+    docs = _load_documents(ctx)
+    for mod in ("opportunities", "fit_check"):
+        if mod in ctx.brief.modules:
+            ctx.set_module_status(mod, "running")
     try:
-        out = await ctx.engine.write_report(ctx.brief, findings, candidates, approved)
+        out = await ctx.engine.write_report(ctx.brief, findings, candidates, approved, docs)
     except BudgetExhausted:
         raise RuntimeError("The run's token budget ran out before the report could be written")
     with session_scope() as s:
         common = {"workspace_id": ctx.workspace_id, "run_id": ctx.run_id}
         s.add(Report(**common, module="summary", title=out.get("title") or ctx.brief.industry,
-                     markdown=out.get("executive_summary_md", ""),
+                     markdown=out.get("summary_md", ""),
                      data={"refs": refs, "open_questions": out.get("open_questions", [])}))
-        if "market_research" in ctx.brief.modules:
-            s.add(Report(**common, module="market_research", title="Market research",
-                         markdown=out.get("market_research_md", ""), data={"refs": refs}))
-        if "competitors" in ctx.brief.modules:
-            s.add(Report(**common, module="competitors", title="Competitor analysis",
-                         markdown=out.get("competitors_md", ""),
-                         data={"refs": refs, "matrix": out.get("competitor_matrix", []), "candidates": candidates}))
+        for mod in ctx.brief.modules:
+            if mod not in out.get("sections", {}) and mod not in out.get("data", {}):
+                continue
+            s.add(Report(**common, module=mod, title=TITLES.get(mod, mod),
+                         markdown=out.get("sections", {}).get(mod, ""),
+                         data={"refs": refs, **out.get("data", {}).get(mod, {})}))
         run = s.get(Run, ctx.run_id)
         if run.status == "cancelled":
             s.rollback()
@@ -280,8 +359,11 @@ async def _synthesis_stage(ctx: RunContext, approved: list[str], candidates: lis
         run.finished_at = utcnow()
         run.locked_by = None
         run.tokens_used = ctx.tokens_used
-        run.budget_stopped = ctx.tokens_used >= (run.token_budget or ctx.tier.token_budget) * 0.9
+        run.budget_stopped = ctx.tokens_used >= (run.token_budget or 1) * 0.9
         prog = dict(run.progress or {})
+        for mod in ("opportunities", "fit_check"):
+            if mod in prog:
+                prog[mod] = {**prog[mod], "status": "done", "last": "Written"}
         prog["summary"] = {"status": "done", "findings": len(findings), "last": "Report ready"}
         run.progress = prog
     ctx.event("done", f"Report ready: {len(findings)} findings, {ctx.tokens_used:,} free-tier tokens")

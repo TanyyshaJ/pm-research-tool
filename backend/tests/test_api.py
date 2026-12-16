@@ -110,7 +110,11 @@ def test_daily_run_limit_blocks_run_before_it_starts(client, monkeypatch):
 def test_free_runs_record_tokens_not_money(client):
     headers = signup(client)
     run = client.post("/api/runs", json={"brief": BRIEF, "checkpoint": False}, headers=headers).json()
-    assert run["token_budget"] == 80_000
+    from app.schemas import Brief
+    from app.tiers import TIERS, estimate
+
+    b = Brief.model_validate(BRIEF)
+    assert run["token_budget"] == estimate(TIERS[b.depth], run["brief"]["modules"])[1]
     asyncio.run(execute_run(run["id"]))
     with session_scope() as s:
         assert s.scalar(select(func.coalesce(func.sum(UsageEntry.cost_usd), 0.0))) == 0.0
